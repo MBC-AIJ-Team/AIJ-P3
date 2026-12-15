@@ -255,6 +255,8 @@ credentials.*
 /media/**/*.webm
 /outputs/film/*
 !/outputs/film/.gitkeep
+/outputs/journal/*
+!/outputs/journal/.gitkeep
 /outputs/web-preview/
 
 # Work handoff drafts

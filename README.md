@@ -4,7 +4,7 @@
 
 ## 프로젝트 소개
 
-서울 지하철 승하차 기록으로 도시의 이동 리듬을 살펴보는 데이터 저널리즘 프로젝트입니다. 2025년 자료를 분석한 인터랙티브 웹을 준비했고, 영상과 뉴스저널은 후속 단계에서 제작합니다.
+서울 지하철 승하차 기록으로 도시의 이동 리듬을 살펴보는 데이터 저널리즘 프로젝트입니다. 2025년 자료를 분석한 인터랙티브 웹과 8페이지 뉴스저널을 제작했습니다.
 
 ## 제작 목적 및 핵심 뉴스 질문
 
@@ -113,9 +113,11 @@ Copy-Item .\data\analysis\pulse_2025.json .\web\data\pulse_2025.json
 
 기존 SVG 세 장은 `web/assets/charts/`에, PULSE 웹 색상과 모바일 라벨을 적용한 별도 SVG 세 장은 `web/assets/charts/editorial/`에 보관합니다.
 
-### 후속 미디어 연결
+### STEP 05 뉴스저널
 
-영상이 완성되면 `#film-media`의 제작 예정 내용을 `controls`가 있는 MP4 플레이어로 교체합니다. 뉴스저널은 `#journal-cover`에 실제 표지 이미지를 넣고, `#journal`의 제목 아래에 PDF 열람 링크와 `download` 링크를 연결합니다.
+PULSE 뉴스저널 v1.0은 웹의 JOURNAL 섹션에서 열거나 내려받을 수 있습니다. A4 세로 8페이지 PDF와 표지 PNG는 `web/assets/journal/`에 있습니다. 편집용 HTML·CSS, 디자인 및 폰트 자산, 검증 문서, 미리보기는 상대 경로를 유지해 로컬 `outputs/journal/v1.0/`에 보관합니다. [PDF](web/assets/journal/PULSE_JOURNAL.pdf) · [표지](web/assets/journal/PULSE_JOURNAL_COVER.png)
+
+저널의 공공데이터 출처는 PDF에 표시되어 있습니다. Inter와 Noto Sans CJK KR 기반 폰트는 SIL OFL의 문서 내장 조건에 따라 사용했으며, PDF에 포함된 DejaVu Sans Mono의 원문 라이선스 고지는 공개용 파일과 함께 제공합니다. [공공데이터포털](https://www.data.go.kr/data/15048032/fileData.do) · [SIL OFL 문서 내장 안내](https://openfontlicense.org/ofl-faq/#112-so-can-i-embed-ofl-fonts-in-my-document) · [DejaVu 라이선스](web/assets/journal/DEJAVU-LICENSE.txt)
 
 ## 최종 산출물
 
@@ -125,7 +127,7 @@ Copy-Item .\data\analysis\pulse_2025.json .\web\data\pulse_2025.json
 
 ## 개발 진행 현황
 
-STEP 01 개발 환경을 구축하고 STEP 02 데이터 인수와 Windows 재현 검증을 마쳤습니다. STEP 03 인터랙티브 웹 v1.0을 로컬에서 검증했습니다. 영상·음악·뉴스저널 PDF·발표 PPT 제작과 GitHub Pages 공개는 후속 단계입니다.
+STEP 01 개발 환경을 구축하고 STEP 02 데이터 인수와 Windows 재현 검증을 마쳤습니다. STEP 03 인터랙티브 웹을 v1.1로 다듬었으며, STEP 05에서 승인된 뉴스저널을 웹에 연결했습니다. 영상·음악·발표 PPT는 후속 단계이며, GitHub Pages 공개는 최종 통합 검수 이후 진행합니다.
 
 ## 데이터 및 AI 콘텐츠 이용 원칙
 
