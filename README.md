@@ -4,7 +4,7 @@
 
 ## 프로젝트 소개
 
-서울 지하철 승하차 인원으로 도시의 이동 리듬을 살펴보는 데이터 저널리즘 프로젝트입니다. 분석을 바탕으로 인터랙티브 웹, 영상, 뉴스저널을 제작할 예정입니다.
+서울 지하철 승하차 기록으로 도시의 이동 리듬을 살펴보는 데이터 저널리즘 프로젝트입니다. 2025년 자료를 분석한 인터랙티브 웹을 준비했고, 영상과 뉴스저널은 후속 단계에서 제작합니다.
 
 ## 제작 목적 및 핵심 뉴스 질문
 
@@ -16,9 +16,9 @@
 
 뉴스 질문을 이해하는 데 필요한 지표, 시각 요소, 인터랙션만 남깁니다. 단위와 비교 기준을 명확히 표시하고, 색과 움직임은 차이를 읽는 데 필요할 때 사용합니다.
 
-## 예정 데이터 출처
+## 데이터 출처
 
-2025년 서울교통공사 역별·일별·시간대별 승하차인원 자료 1종을 사용할 예정입니다. 데이터 확보와 분석은 아직 시작하지 않았습니다. [공공데이터포털 공식 자료 페이지](https://www.data.go.kr/data/15048032/fileData.do)
+2025년 1월 1일부터 12월 31일까지 서울교통공사 관할 1~8호선의 게이트 승차와 하차 기록을 사용했습니다. 두 포털에서 이용허락범위에 제한이 없음을 확인했습니다. [공공데이터포털 15048032](https://www.data.go.kr/data/15048032/fileData.do) · [서울 열린데이터광장 OA-12921](https://data.seoul.go.kr/dataList/OA-12921/S/1/datasetView.do) · [출처 및 검증 기록](docs/reports/데이터_출처_검증_기록.md)
 
 ## 기술 스택
 
@@ -31,7 +31,7 @@
 
 ## 시스템 아키텍처
 
-원본 CSV를 로컬에서 관리하고 Python과 Pandas로 정리·분석합니다. 공개 가능한 분석 결과를 CSV 또는 JSON으로 내보내고, 정적 웹은 `web/data/`의 공개용 데이터를 읽어 SVG 또는 Plotly로 보여줍니다. 배포는 GitHub Pages를 사용합니다.
+원본 CSV를 로컬에서 관리하고 Python과 Pandas로 정리·분석합니다. 정적 웹은 `web/data/`의 공개용 JSON을 읽고 Vanilla JavaScript와 SVG로 시각화합니다. 배포 대상은 `web/`이며 GitHub Pages 공개 배포는 PM 검수 후 진행합니다.
 
 ```text
 원본 CSV → Python 전처리 → 분석 결과 → 공개용 CSV / JSON → 정적 웹 → GitHub Pages
@@ -58,8 +58,12 @@ AIJ-P3/
 │   ├── reports/
 │   └── presentation/
 ├── web/
+│   ├── index.html
+│   ├── styles.css
+│   ├── story.js
 │   ├── data/
 │   └── assets/
+│       └── charts/
 ├── media/
 │   ├── images/
 │   ├── audio/
@@ -71,16 +75,40 @@ AIJ-P3/
 
 ## 실행 환경
 
-Windows 11과 VS Code를 사용합니다. 우선 사용할 버전은 Python 3.12.10이며, 이번 환경 구축은 로컬에 설치된 Python 3.13.16으로 진행했습니다.
+Windows 11, VS Code, Python **3.12.10**을 사용합니다. 기존 Python 3.12.10의 실행 경로는 `py -0p`로 확인할 수 있습니다.
 
-프로젝트 루트에서 사용할 Python으로 가상환경을 만든 후 의존성을 설치합니다. 아래 명령에서 `python`은 선택한 Python 실행 파일입니다.
+프로젝트 루트에서 실행합니다. `py -3.12 --version`이 3.12.10을 출력하는지 확인한 뒤 가상환경을 만듭니다. 다른 패치 버전이 나오면 확인한 3.12.10 실행 파일의 전체 경로로 `-m venv .venv`를 실행합니다.
 
 ```powershell
-python -m venv .venv
+py -3.12 --version
+py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
 VS Code에서 프로젝트 루트를 열면 Python 확장에 `.venv`가 기본 인터프리터로 설정됩니다. 다른 인터프리터를 선택한 적이 있다면 명령 팔레트의 `Python: Select Interpreter`에서 `.venv\Scripts\python.exe`를 선택합니다.
+
+### 로컬 웹 실행
+
+```powershell
+.\.venv\Scripts\python.exe -m http.server 8000 --bind 127.0.0.1 --directory web
+```
+
+[로컬 미리보기](http://127.0.0.1:8000/)에서 전체·평일·주말과 원본 시간대 20개를 비교할 수 있습니다. 웹은 커밋된 집계 JSON을 사용하므로 원본 CSV 없이도 실행됩니다.
+
+### 분석과 차트 다시 생성
+
+위 공식 자료 페이지의 2025년 CSV를 `data/raw/`에 놓습니다. 원본 SHA-256은 [Windows 재현 검증](docs/reports/windows-reproduction.md)에 기록했습니다. 다음 명령은 정제 CSV를 `data/processed/`에, 분석 결과를 `data/analysis/`에, 차트 3개를 `web/assets/charts/`에 기록합니다.
+
+```powershell
+$raw = Get-ChildItem -LiteralPath .\data\raw -File -Filter '*_20251231.csv'
+if (@($raw).Count -ne 1) { throw '2025년 원본 CSV 한 개가 필요합니다.' }
+Get-FileHash -Algorithm SHA256 -LiteralPath $raw.FullName
+.\.venv\Scripts\python.exe .\scripts\analyze.py --input $raw.FullName
+if ($LASTEXITCODE -ne 0) { throw '분석이 완료되지 않았습니다.' }
+# 분석이 정상 종료되고 결과를 검토한 뒤 공개용 JSON과 차트를 갱신합니다.
+Copy-Item .\data\analysis\pulse_2025.json .\web\data\pulse_2025.json
+.\.venv\Scripts\python.exe .\scripts\make_charts.py
+```
 
 ## 최종 산출물
 
@@ -90,7 +118,7 @@ VS Code에서 프로젝트 루트를 열면 Python 확장에 `.venv`가 기본 �
 
 ## 개발 진행 현황
 
-STEP 01의 범위는 초기 개발 환경과 폴더 구조입니다. 데이터 확보·분석, 웹사이트 개발, 영상과 뉴스저널 제작은 후속 단계입니다.
+STEP 01 개발 환경을 구축하고 STEP 02 데이터 인수와 Windows 재현 검증을 마쳤습니다. STEP 03 인터랙티브 웹 v1.0을 로컬에서 검증했습니다. 영상·음악·뉴스저널 PDF·발표 PPT 제작과 GitHub Pages 공개는 후속 단계입니다.
 
 ## 데이터 및 AI 콘텐츠 이용 원칙
 

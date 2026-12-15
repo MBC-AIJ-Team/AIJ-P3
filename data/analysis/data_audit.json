@@ -1,0 +1,113 @@
+{
+  "source_rows": 199424,
+  "source_columns": 26,
+  "missing_cells_by_column": {
+    "연번": 134,
+    "수송일자": 134,
+    "호선": 134,
+    "역번호": 134,
+    "역명": 134,
+    "승하차구분": 134,
+    "06시이전": 134,
+    "06-07시간대": 134,
+    "07-08시간대": 134,
+    "08-09시간대": 134,
+    "09-10시간대": 134,
+    "10-11시간대": 134,
+    "11-12시간대": 134,
+    "12-13시간대": 134,
+    "13-14시간대": 134,
+    "14-15시간대": 134,
+    "15-16시간대": 134,
+    "16-17시간대": 134,
+    "17-18시간대": 134,
+    "18-19시간대": 134,
+    "19-20시간대": 134,
+    "20-21시간대": 134,
+    "21-22시간대": 134,
+    "22-23시간대": 134,
+    "23-24시간대": 134,
+    "24시이후": 134
+  },
+  "fully_blank_rows_removed": 134,
+  "exact_duplicate_rows_including_blank_extra": 133,
+  "exact_duplicate_nonblank_rows_extra": 0,
+  "partial_missing_rows": 0,
+  "duplicate_observation_keys_extra": 0,
+  "duplicate_serials_extra": 0,
+  "unpaired_station_days": 0,
+  "station_name_variant_keys": [
+    {
+      "line": "4호선",
+      "station_code": "409",
+      "names": [
+        "당고개",
+        "불암산"
+      ]
+    },
+    {
+      "line": "4호선",
+      "station_code": "428",
+      "names": [
+        "삼각지",
+        "삼각지(전쟁기념관)"
+      ]
+    },
+    {
+      "line": "6호선",
+      "station_code": "2629",
+      "names": [
+        "삼각지",
+        "삼각지(전쟁기념관)"
+      ]
+    }
+  ],
+  "station_date_counts": {
+    "365": 273
+  },
+  "clean_rows": 199290,
+  "clean_columns": 28,
+  "min_date": "2025-01-01",
+  "max_date": "2025-12-31",
+  "station_line_keys": 273,
+  "clean_dtype": {
+    "연번": "int64",
+    "수송일자": "datetime64[ns]",
+    "호선": "string",
+    "역번호": "string",
+    "역명": "string",
+    "승하차구분": "string",
+    "06시이전": "int64",
+    "06-07시간대": "int64",
+    "07-08시간대": "int64",
+    "08-09시간대": "int64",
+    "09-10시간대": "int64",
+    "10-11시간대": "int64",
+    "11-12시간대": "int64",
+    "12-13시간대": "int64",
+    "13-14시간대": "int64",
+    "14-15시간대": "int64",
+    "15-16시간대": "int64",
+    "16-17시간대": "int64",
+    "17-18시간대": "int64",
+    "18-19시간대": "int64",
+    "19-20시간대": "int64",
+    "20-21시간대": "int64",
+    "21-22시간대": "int64",
+    "22-23시간대": "int64",
+    "23-24시간대": "int64",
+    "24시이후": "int64",
+    "요일유형": "object",
+    "일합계": "int64"
+  },
+  "source_id": "SRC-01",
+  "source_url": "https://www.data.go.kr/data/15048032/fileData.do",
+  "download_page": "https://data.seoul.go.kr/dataList/OA-12921/S/1/datasetView.do",
+  "source_filename": "서울교통공사_역별 일별 시간대별 승하차인원_20251231.csv",
+  "source_bytes": 25029452,
+  "sha256": "99591265daf498015499f03913cd3253a57c3ff976ae182f9c4af89fcca4e5ba",
+  "encoding": "euc-kr",
+  "year_total": 3241663605,
+  "python": "3.12.10",
+  "pandas": "2.2.3"
+}

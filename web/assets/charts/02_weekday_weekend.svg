@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+<title id="title">평일과 주말의 승하차 패턴</title>
+<desc id="desc">각 요일 유형의 시간대별 합계 ÷ 해당 날짜 수 · 공휴일은 달력 요일로 분류</desc>
+<rect width="1200" height="640" fill="#FFFFFF"/>
+<g font-family="Noto Sans CJK KR, Malgun Gothic, sans-serif">
+<text x="58" y="59" fill="#172947" font-size="34" text-anchor="start" font-weight="700">평일과 주말의 승하차 패턴</text>
+<text x="58" y="94" fill="#465972" font-size="17" text-anchor="start" font-weight="400">2025년 서울교통공사 관할 1~8호선  |  승차 + 하차</text>
+<text x="58" y="123" fill="#465972" font-size="16" text-anchor="start" font-weight="400">일평균 승하차 (만 건)</text>
+<line x1="114" x2="1140" y1="450.0" y2="450.0" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="101" y="456.0" fill="#465972" font-size="14" text-anchor="end" font-weight="400">0</text>
+<line x1="114" x2="1140" y1="398.7" y2="398.7" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="101" y="404.7" fill="#465972" font-size="14" text-anchor="end" font-weight="400">20</text>
+<line x1="114" x2="1140" y1="347.3" y2="347.3" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="101" y="353.3" fill="#465972" font-size="14" text-anchor="end" font-weight="400">40</text>
+<line x1="114" x2="1140" y1="296.0" y2="296.0" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="101" y="302.0" fill="#465972" font-size="14" text-anchor="end" font-weight="400">60</text>
+<line x1="114" x2="1140" y1="244.7" y2="244.7" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="101" y="250.7" fill="#465972" font-size="14" text-anchor="end" font-weight="400">80</text>
+<line x1="114" x2="1140" y1="193.3" y2="193.3" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="101" y="199.3" fill="#465972" font-size="14" text-anchor="end" font-weight="400">100</text>
+<line x1="114" x2="1140" y1="142.0" y2="142.0" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="101" y="148.0" fill="#465972" font-size="14" text-anchor="end" font-weight="400">120</text>
+<line x1="114" x2="114" y1="450" y2="456" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="114" y="479" fill="#465972" font-size="13" text-anchor="middle" font-weight="400">06시 이전</text>
+<line x1="168" x2="168" y1="450" y2="456" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="168" y="479" fill="#465972" font-size="13" text-anchor="middle" font-weight="400">06–07</text>
+<line x1="222" x2="222" y1="450" y2="456" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="222" y="479" fill="#465972" font-size="13" text-anchor="middle" font-weight="400">07–08</text>
+<line x1="276" x2="276" y1="450" y2="456" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="276" y="479" fill="#465972" font-size="13" text-anchor="middle" font-weight="400">08–09</text>
+<line x1="330" x2="330" y1="450" y2="456" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="330" y="479" fill="#465972" font-size="13" text-anchor="middle" font-weight="400">09–10</text>
+<line x1="384" x2="384" y1="450" y2="456" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="384" y="479" fill="#465972" font-size="13" text-anchor="middle" font-weight="400">10–11</text>
+<line x1="438" x2="438" y1="450" y2="456" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="438" y="479" fill="#465972" font-size="13" text-anchor="middle" font-weight="400">11–12</text>
+<line x1="492" x2="492" y1="450" y2="456" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="492" y="479" fill="#465972" font-size="13" text-anchor="middle" font-weight="400">12–13</text>
+<line x1="546" x2="546" y1="450" y2="456" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="546" y="479" fill="#465972" font-size="13" text-anchor="middle" font-weight="400">13–14</text>
+<line x1="600" x2="600" y1="450" y2="456" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="600" y="479" fill="#465972" font-size="13" text-anchor="middle" font-weight="400">14–15</text>
+<line x1="654" x2="654" y1="450" y2="456" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="654" y="479" fill="#465972" font-size="13" text-anchor="middle" font-weight="400">15–16</text>
+<line x1="708" x2="708" y1="450" y2="456" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="708" y="479" fill="#465972" font-size="13" text-anchor="middle" font-weight="400">16–17</text>
+<line x1="762" x2="762" y1="450" y2="456" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="762" y="479" fill="#465972" font-size="13" text-anchor="middle" font-weight="400">17–18</text>
+<line x1="816" x2="816" y1="450" y2="456" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="816" y="479" fill="#465972" font-size="13" text-anchor="middle" font-weight="400">18–19</text>
+<line x1="870" x2="870" y1="450" y2="456" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="870" y="479" fill="#465972" font-size="13" text-anchor="middle" font-weight="400">19–20</text>
+<line x1="924" x2="924" y1="450" y2="456" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="924" y="479" fill="#465972" font-size="13" text-anchor="middle" font-weight="400">20–21</text>
+<line x1="978" x2="978" y1="450" y2="456" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="978" y="479" fill="#465972" font-size="13" text-anchor="middle" font-weight="400">21–22</text>
+<line x1="1032" x2="1032" y1="450" y2="456" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="1032" y="479" fill="#465972" font-size="13" text-anchor="middle" font-weight="400">22–23</text>
+<line x1="1086" x2="1086" y1="450" y2="456" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="1086" y="479" fill="#465972" font-size="13" text-anchor="middle" font-weight="400">23–24</text>
+<line x1="1140" x2="1140" y1="450" y2="456" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="1140" y="479" fill="#465972" font-size="13" text-anchor="middle" font-weight="400">24시 이후</text>
+<polyline fill="none" stroke="#244AAC" stroke-width="4.5" stroke-dasharray="" stroke-linejoin="round" points="114,429.0 168,386.5 222,281.7 276,168.2 330,278.0 384,341.4 438,348.9 492,344.5 546,338.7 600,338.5 654,323.8 708,301.0 762,244.7 816,174.6 870,285.2 924,339.0 978,349.8 1032,366.4 1086,407.1 1140,435.9"/>
+<circle cx="114" cy="429.0" r="3.5" fill="#244AAC"><title>평일 · 월~금 261일 06시이전 81,816건</title></circle>
+<circle cx="168" cy="386.5" r="3.5" fill="#244AAC"><title>평일 · 월~금 261일 06-07시간대 247,496건</title></circle>
+<circle cx="222" cy="281.7" r="3.5" fill="#244AAC"><title>평일 · 월~금 261일 07-08시간대 655,728건</title></circle>
+<circle cx="276" cy="168.2" r="3.5" fill="#244AAC"><title>평일 · 월~금 261일 08-09시간대 1,097,774건</title></circle>
+<circle cx="330" cy="278.0" r="3.5" fill="#244AAC"><title>평일 · 월~금 261일 09-10시간대 669,965건</title></circle>
+<circle cx="384" cy="341.4" r="3.5" fill="#244AAC"><title>평일 · 월~금 261일 10-11시간대 423,248건</title></circle>
+<circle cx="438" cy="348.9" r="3.5" fill="#244AAC"><title>평일 · 월~금 261일 11-12시간대 394,006건</title></circle>
+<circle cx="492" cy="344.5" r="3.5" fill="#244AAC"><title>평일 · 월~금 261일 12-13시간대 411,213건</title></circle>
+<circle cx="546" cy="338.7" r="3.5" fill="#244AAC"><title>평일 · 월~금 261일 13-14시간대 433,604건</title></circle>
+<circle cx="600" cy="338.5" r="3.5" fill="#244AAC"><title>평일 · 월~금 261일 14-15시간대 434,444건</title></circle>
+<circle cx="654" cy="323.8" r="3.5" fill="#244AAC"><title>평일 · 월~금 261일 15-16시간대 491,667건</title></circle>
+<circle cx="708" cy="301.0" r="3.5" fill="#244AAC"><title>평일 · 월~금 261일 16-17시간대 580,608건</title></circle>
+<circle cx="762" cy="244.7" r="3.5" fill="#244AAC"><title>평일 · 월~금 261일 17-18시간대 800,025건</title></circle>
+<circle cx="816" cy="174.6" r="3.5" fill="#244AAC"><title>평일 · 월~금 261일 18-19시간대 1,073,057건</title></circle>
+<circle cx="870" cy="285.2" r="3.5" fill="#244AAC"><title>평일 · 월~금 261일 19-20시간대 642,145건</title></circle>
+<circle cx="924" cy="339.0" r="3.5" fill="#244AAC"><title>평일 · 월~금 261일 20-21시간대 432,289건</title></circle>
+<circle cx="978" cy="349.8" r="3.5" fill="#244AAC"><title>평일 · 월~금 261일 21-22시간대 390,346건</title></circle>
+<circle cx="1032" cy="366.4" r="3.5" fill="#244AAC"><title>평일 · 월~금 261일 22-23시간대 325,765건</title></circle>
+<circle cx="1086" cy="407.1" r="3.5" fill="#244AAC"><title>평일 · 월~금 261일 23-24시간대 167,054건</title></circle>
+<circle cx="1140" cy="435.9" r="3.5" fill="#244AAC"><title>평일 · 월~금 261일 24시이후 55,021건</title></circle>
+<polyline fill="none" stroke="#00776D" stroke-width="4.5" stroke-dasharray="9 5" stroke-linejoin="round" points="114,437.0 168,421.3 222,413.0 276,386.4 330,363.1 384,353.4 438,343.9 492,331.6 546,323.2 600,324.7 654,321.1 708,311.8 762,314.7 816,334.3 870,357.4 924,364.0 978,369.4 1032,385.2 1086,414.5 1140,446.9"/>
+<circle cx="114" cy="437.0" r="3.5" fill="#00776D"><title>주말 · 토~일 104일 06시이전 50,543건</title></circle>
+<circle cx="168" cy="421.3" r="3.5" fill="#00776D"><title>주말 · 토~일 104일 06-07시간대 111,974건</title></circle>
+<circle cx="222" cy="413.0" r="3.5" fill="#00776D"><title>주말 · 토~일 104일 07-08시간대 144,008건</title></circle>
+<circle cx="276" cy="386.4" r="3.5" fill="#00776D"><title>주말 · 토~일 104일 08-09시간대 247,849건</title></circle>
+<circle cx="330" cy="363.1" r="3.5" fill="#00776D"><title>주말 · 토~일 104일 09-10시간대 338,571건</title></circle>
+<circle cx="384" cy="353.4" r="3.5" fill="#00776D"><title>주말 · 토~일 104일 10-11시간대 376,416건</title></circle>
+<circle cx="438" cy="343.9" r="3.5" fill="#00776D"><title>주말 · 토~일 104일 11-12시간대 413,299건</title></circle>
+<circle cx="492" cy="331.6" r="3.5" fill="#00776D"><title>주말 · 토~일 104일 12-13시간대 461,340건</title></circle>
+<circle cx="546" cy="323.2" r="3.5" fill="#00776D"><title>주말 · 토~일 104일 13-14시간대 494,139건</title></circle>
+<circle cx="600" cy="324.7" r="3.5" fill="#00776D"><title>주말 · 토~일 104일 14-15시간대 488,025건</title></circle>
+<circle cx="654" cy="321.1" r="3.5" fill="#00776D"><title>주말 · 토~일 104일 15-16시간대 502,201건</title></circle>
+<circle cx="708" cy="311.8" r="3.5" fill="#00776D"><title>주말 · 토~일 104일 16-17시간대 538,285건</title></circle>
+<circle cx="762" cy="314.7" r="3.5" fill="#00776D"><title>주말 · 토~일 104일 17-18시간대 527,180건</title></circle>
+<circle cx="816" cy="334.3" r="3.5" fill="#00776D"><title>주말 · 토~일 104일 18-19시간대 450,925건</title></circle>
+<circle cx="870" cy="357.4" r="3.5" fill="#00776D"><title>주말 · 토~일 104일 19-20시간대 360,943건</title></circle>
+<circle cx="924" cy="364.0" r="3.5" fill="#00776D"><title>주말 · 토~일 104일 20-21시간대 334,944건</title></circle>
+<circle cx="978" cy="369.4" r="3.5" fill="#00776D"><title>주말 · 토~일 104일 21-22시간대 313,894건</title></circle>
+<circle cx="1032" cy="385.2" r="3.5" fill="#00776D"><title>주말 · 토~일 104일 22-23시간대 252,598건</title></circle>
+<circle cx="1086" cy="414.5" r="3.5" fill="#00776D"><title>주말 · 토~일 104일 23-24시간대 138,317건</title></circle>
+<circle cx="1140" cy="446.9" r="3.5" fill="#00776D"><title>주말 · 토~일 104일 24시이후 11,913건</title></circle>
+<line x1="110" x2="138" y1="517" y2="517" stroke="#244AAC" stroke-width="4" stroke-dasharray=""/>
+<text x="147" y="523" fill="#172947" font-size="17" text-anchor="start" font-weight="400">평일 · 월~금 261일</text>
+<line x1="345" x2="373" y1="517" y2="517" stroke="#00776D" stroke-width="4" stroke-dasharray="9 5"/>
+<text x="382" y="523" fill="#172947" font-size="17" text-anchor="start" font-weight="400">주말 · 토~일 104일</text>
+<line x1="58" x2="1142" y1="550" y2="550" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="58" y="577" fill="#465972" font-size="16" text-anchor="start" font-weight="400">각 요일 유형의 시간대별 합계 ÷ 해당 날짜 수 · 공휴일은 달력 요일로 분류</text>
+<text x="58" y="606" fill="#465972" font-size="15" text-anchor="start" font-weight="400">자료  서울교통공사 · 서울 열린데이터광장 OA-12921  |  PULSE</text>
+</g></svg>

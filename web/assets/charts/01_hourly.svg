@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+<title id="title">하루 시간대별 평균 승하차</title>
+<desc id="desc">시간대별 연간 합계 ÷ 365일 · 양 끝은 원본의 통합 시간대</desc>
+<rect width="1200" height="640" fill="#FFFFFF"/>
+<g font-family="Noto Sans CJK KR, Malgun Gothic, sans-serif">
+<text x="58" y="59" fill="#172947" font-size="34" text-anchor="start" font-weight="700">하루 시간대별 평균 승하차</text>
+<text x="58" y="94" fill="#465972" font-size="17" text-anchor="start" font-weight="400">2025년 서울교통공사 관할 1~8호선  |  승차 + 하차</text>
+<text x="58" y="123" fill="#465972" font-size="16" text-anchor="start" font-weight="400">일평균 승하차 (만 건)</text>
+<line x1="114" x2="1140" y1="450.0" y2="450.0" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="101" y="456.0" fill="#465972" font-size="14" text-anchor="end" font-weight="400">0</text>
+<line x1="114" x2="1140" y1="388.4" y2="388.4" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="101" y="394.4" fill="#465972" font-size="14" text-anchor="end" font-weight="400">20</text>
+<line x1="114" x2="1140" y1="326.8" y2="326.8" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="101" y="332.8" fill="#465972" font-size="14" text-anchor="end" font-weight="400">40</text>
+<line x1="114" x2="1140" y1="265.2" y2="265.2" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="101" y="271.2" fill="#465972" font-size="14" text-anchor="end" font-weight="400">60</text>
+<line x1="114" x2="1140" y1="203.6" y2="203.6" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="101" y="209.6" fill="#465972" font-size="14" text-anchor="end" font-weight="400">80</text>
+<line x1="114" x2="1140" y1="142.0" y2="142.0" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="101" y="148.0" fill="#465972" font-size="14" text-anchor="end" font-weight="400">100</text>
+<line x1="114" x2="114" y1="450" y2="456" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="114" y="479" fill="#465972" font-size="13" text-anchor="middle" font-weight="400">06시 이전</text>
+<line x1="168" x2="168" y1="450" y2="456" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="168" y="479" fill="#465972" font-size="13" text-anchor="middle" font-weight="400">06–07</text>
+<line x1="222" x2="222" y1="450" y2="456" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="222" y="479" fill="#465972" font-size="13" text-anchor="middle" font-weight="400">07–08</text>
+<line x1="276" x2="276" y1="450" y2="456" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="276" y="479" fill="#465972" font-size="13" text-anchor="middle" font-weight="400">08–09</text>
+<line x1="330" x2="330" y1="450" y2="456" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="330" y="479" fill="#465972" font-size="13" text-anchor="middle" font-weight="400">09–10</text>
+<line x1="384" x2="384" y1="450" y2="456" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="384" y="479" fill="#465972" font-size="13" text-anchor="middle" font-weight="400">10–11</text>
+<line x1="438" x2="438" y1="450" y2="456" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="438" y="479" fill="#465972" font-size="13" text-anchor="middle" font-weight="400">11–12</text>
+<line x1="492" x2="492" y1="450" y2="456" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="492" y="479" fill="#465972" font-size="13" text-anchor="middle" font-weight="400">12–13</text>
+<line x1="546" x2="546" y1="450" y2="456" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="546" y="479" fill="#465972" font-size="13" text-anchor="middle" font-weight="400">13–14</text>
+<line x1="600" x2="600" y1="450" y2="456" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="600" y="479" fill="#465972" font-size="13" text-anchor="middle" font-weight="400">14–15</text>
+<line x1="654" x2="654" y1="450" y2="456" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="654" y="479" fill="#465972" font-size="13" text-anchor="middle" font-weight="400">15–16</text>
+<line x1="708" x2="708" y1="450" y2="456" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="708" y="479" fill="#465972" font-size="13" text-anchor="middle" font-weight="400">16–17</text>
+<line x1="762" x2="762" y1="450" y2="456" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="762" y="479" fill="#465972" font-size="13" text-anchor="middle" font-weight="400">17–18</text>
+<line x1="816" x2="816" y1="450" y2="456" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="816" y="479" fill="#465972" font-size="13" text-anchor="middle" font-weight="400">18–19</text>
+<line x1="870" x2="870" y1="450" y2="456" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="870" y="479" fill="#465972" font-size="13" text-anchor="middle" font-weight="400">19–20</text>
+<line x1="924" x2="924" y1="450" y2="456" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="924" y="479" fill="#465972" font-size="13" text-anchor="middle" font-weight="400">20–21</text>
+<line x1="978" x2="978" y1="450" y2="456" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="978" y="479" fill="#465972" font-size="13" text-anchor="middle" font-weight="400">21–22</text>
+<line x1="1032" x2="1032" y1="450" y2="456" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="1032" y="479" fill="#465972" font-size="13" text-anchor="middle" font-weight="400">22–23</text>
+<line x1="1086" x2="1086" y1="450" y2="456" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="1086" y="479" fill="#465972" font-size="13" text-anchor="middle" font-weight="400">23–24</text>
+<line x1="1140" x2="1140" y1="450" y2="456" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="1140" y="479" fill="#465972" font-size="13" text-anchor="middle" font-weight="400">24시 이후</text>
+<polyline fill="none" stroke="#244AAC" stroke-width="4.5" stroke-dasharray="" stroke-linejoin="round" points="114,427.5 168,385.7 222,292.9 276,186.5 330,272.7 384,323.7 438,327.0 492,318.9 546,311.1 600,311.5 654,297.6 708,274.9 762,227.5 816,174.1 870,276.9 924,325.4 978,336.5 1032,356.1 1086,401.1 1140,436.8"/>
+<circle cx="114" cy="427.5" r="3.5" fill="#244AAC"><title>전체 · 365일 06시이전 72,905건</title></circle>
+<circle cx="168" cy="385.7" r="3.5" fill="#244AAC"><title>전체 · 365일 06-07시간대 208,881건</title></circle>
+<circle cx="222" cy="292.9" r="3.5" fill="#244AAC"><title>전체 · 365일 07-08시간대 509,923건</title></circle>
+<circle cx="276" cy="186.5" r="3.5" fill="#244AAC"><title>전체 · 365일 08-09시간대 855,603건</title></circle>
+<circle cx="330" cy="272.7" r="3.5" fill="#244AAC"><title>전체 · 365일 09-10시간대 575,541건</title></circle>
+<circle cx="384" cy="323.7" r="3.5" fill="#244AAC"><title>전체 · 365일 10-11시간대 409,904건</title></circle>
+<circle cx="438" cy="327.0" r="3.5" fill="#244AAC"><title>전체 · 365일 11-12시간대 399,503건</title></circle>
+<circle cx="492" cy="318.9" r="3.5" fill="#244AAC"><title>전체 · 365일 12-13시간대 425,496건</title></circle>
+<circle cx="546" cy="311.1" r="3.5" fill="#244AAC"><title>전체 · 365일 13-14시간대 450,852건</title></circle>
+<circle cx="600" cy="311.5" r="3.5" fill="#244AAC"><title>전체 · 365일 14-15시간대 449,711건</title></circle>
+<circle cx="654" cy="297.6" r="3.5" fill="#244AAC"><title>전체 · 365일 15-16시간대 494,669건</title></circle>
+<circle cx="708" cy="274.9" r="3.5" fill="#244AAC"><title>전체 · 365일 16-17시간대 568,549건</title></circle>
+<circle cx="762" cy="227.5" r="3.5" fill="#244AAC"><title>전체 · 365일 17-18시간대 722,282건</title></circle>
+<circle cx="816" cy="174.1" r="3.5" fill="#244AAC"><title>전체 · 365일 18-19시간대 895,792건</title></circle>
+<circle cx="870" cy="276.9" r="3.5" fill="#244AAC"><title>전체 · 365일 19-20시간대 562,022건</title></circle>
+<circle cx="924" cy="325.4" r="3.5" fill="#244AAC"><title>전체 · 365일 20-21시간대 404,552건</title></circle>
+<circle cx="978" cy="336.5" r="3.5" fill="#244AAC"><title>전체 · 365일 21-22시간대 368,562건</title></circle>
+<circle cx="1032" cy="356.1" r="3.5" fill="#244AAC"><title>전체 · 365일 22-23시간대 304,918건</title></circle>
+<circle cx="1086" cy="401.1" r="3.5" fill="#244AAC"><title>전체 · 365일 23-24시간대 158,866건</title></circle>
+<circle cx="1140" cy="436.8" r="3.5" fill="#244AAC"><title>전체 · 365일 24시이후 42,738건</title></circle>
+<line x1="110" x2="138" y1="517" y2="517" stroke="#244AAC" stroke-width="4" stroke-dasharray=""/>
+<text x="147" y="523" fill="#172947" font-size="17" text-anchor="start" font-weight="400">전체 · 365일</text>
+<line x1="58" x2="1142" y1="550" y2="550" stroke="#DCE4EF" stroke-width="1" stroke-dasharray=""/>
+<text x="58" y="577" fill="#465972" font-size="16" text-anchor="start" font-weight="400">시간대별 연간 합계 ÷ 365일 · 양 끝은 원본의 통합 시간대</text>
+<text x="58" y="606" fill="#465972" font-size="15" text-anchor="start" font-weight="400">자료  서울교통공사 · 서울 열린데이터광장 OA-12921  |  PULSE</text>
+</g></svg>

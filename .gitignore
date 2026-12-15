@@ -239,8 +239,11 @@ credentials.*
 *~
 
 # Raw data, unreviewed material, and original video
+/AIJ_P3_PULSE_STEP*.zip
 /data/raw/*
 !/data/raw/.gitkeep
+/data/processed/*
+!/data/processed/.gitkeep
 /data/unreviewed/
 /media/unreviewed/
 /media/video-originals/
@@ -252,6 +255,12 @@ credentials.*
 /media/**/*.webm
 /outputs/film/*
 !/outputs/film/.gitkeep
+/outputs/web-preview/
+
+# Work handoff drafts
+/docs/planning/PULSE_통합기획서_v1.0.*
+/docs/reports/작업_결과보고서.md
+/docs/reports/핵심_인사이트_기사_초안.md
 
 # CapCut project files
 CapCut/

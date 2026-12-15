@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="2025년 서울교통공사 지하철 승하차 기록으로 읽는 서울의 시간과 장소.">
+  <meta name="theme-color" content="#111111">
+  <title>PULSE — 도시의 심장박동</title>
+  <link rel="icon" href="./assets/pulse-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./story.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+  <header class="masthead wrap">
+    <a class="brand" href="#top" aria-label="PULSE 처음으로">
+      <img src="./assets/pulse-mark.svg" width="26" height="26" alt="">
+      <span>PULSE<span class="accent">.</span></span>
+    </a>
+    <nav aria-label="섹션 이동">
+      <a href="#rhythm">RHYTHM</a>
+      <a href="#discovery">DISCOVERY</a>
+      <a href="#film">FILM</a>
+      <a href="#journal">JOURNAL</a>
+      <a href="#source">SOURCE</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="hero-scope"><span class="scope-dot"></span> <span id="hero-year">서울 지하철</span></p>
+        <h1 id="hero-title">PULSE<span class="accent">.</span></h1>
+        <p class="hero-subtitle" lang="en">THE RHYTHM OF SEOUL</p>
+        <p class="hero-deck">도시의 리듬은 매일 같지 않다.</p>
+      </div>
+      <img class="hero-signal" src="./assets/pulse-signal.svg" width="620" height="520" alt="">
+      <div class="hero-bottom">
+        <div class="hero-stat">
+          <p id="annual-total" class="hero-total">—</p>
+          <p>연간 승하차 건수 <span class="hero-scope-detail">· 서울교통공사 관할 1~8호선</span></p>
+        </div>
+        <a class="text-link hero-link" href="#rhythm">리듬 탐색하기 <span aria-hidden="true">↓</span></a>
+      </div>
+      <p id="load-status" class="load-status" role="status">승하차 데이터를 불러오는 중입니다.</p>
+      <noscript><p>데이터와 인터랙션을 보려면 JavaScript를 켜 주세요.</p></noscript>
+    </section>
+
+    <section id="rhythm" class="chapter wrap" aria-labelledby="rhythm-title">
+      <p class="section-label" lang="en">RHYTHM</p>
+      <h2 id="rhythm-title">서울의 하루를 움직이다.</h2>
+      <p class="section-deck">요일과 시간대를 바꿔 서울 지하철의 일평균 승하차를 비교해 보세요.</p>
+
+      <fieldset class="period-controls" id="day-controls" disabled>
+        <legend class="sr-only">요일 유형</legend>
+        <label><input type="radio" name="day-type" value="전체" checked><span>전체</span></label>
+        <label><input type="radio" name="day-type" value="평일"><span>평일</span></label>
+        <label><input type="radio" name="day-type" value="주말"><span>주말</span></label>
+      </fieldset>
+
+      <div class="rhythm-layout">
+        <div class="rhythm-readout">
+          <div class="rhythm-orbit" aria-hidden="true">
+            <svg viewBox="0 0 200 200" width="200" height="200">
+              <circle class="orbit-guide" cx="100" cy="100" r="94"/>
+              <circle class="orbit-guide orbit-dashes" cx="100" cy="100" r="77"/>
+              <path class="orbit-guide" d="M100 0v200M0 100h200"/>
+              <circle id="pulse-volume" cx="100" cy="100" r="0"/>
+            </svg>
+          </div>
+          <div class="selection" role="status" aria-atomic="true">
+            <p id="selected-slot" class="selected-slot">—</p>
+            <p id="selected-value" class="selected-value">—</p>
+            <p class="metric-unit">일평균 승하차 건수</p>
+          </div>
+        </div>
+        <div class="rhythm-plot">
+          <p class="chart-unit">일평균 승하차 <span>· 만 건</span></p>
+          <svg id="rhythm-graph" class="rhythm-graph" viewBox="0 0 640 246" role="img" aria-labelledby="graph-title graph-desc">
+            <title id="graph-title">시간대별 일평균 승하차 추이</title>
+            <desc id="graph-desc">선택한 요일 유형과 시간대, 최고 이용 구간을 표시합니다.</desc>
+            <g id="graph-grid" aria-hidden="true"></g>
+            <path id="graph-area" aria-hidden="true"></path>
+            <path id="graph-line" aria-hidden="true"></path>
+            <g id="graph-peak" aria-hidden="true"><circle r="6"></circle></g>
+            <g id="graph-selected" aria-hidden="true">
+              <line y1="18" y2="204"></line><circle r="6"></circle>
+            </g>
+          </svg>
+          <div class="slider-header">
+            <label for="time-slot">시간대</label>
+            <p id="peak-label" class="peak-label"></p>
+          </div>
+          <input type="range" id="time-slot" min="0" max="0" value="0" step="1" disabled>
+          <div class="slider-ends" aria-hidden="true"><span id="first-slot"></span><span id="last-slot"></span></div>
+        </div>
+      </div>
+      <p id="rhythm-note" class="note">06시 이전과 24시 이후는 원본의 통합 구간입니다. 그래프 축은 모든 요일 유형에서 같습니다.</p>
+    </section>
+
+    <section id="discovery" class="chapter wrap" aria-labelledby="discovery-title">
+      <p class="section-label" lang="en">DISCOVERY</p>
+      <h2 id="discovery-title">숫자가 보여준 서울</h2>
+      <article class="finding">
+        <div>
+          <h3>두 시간대에 모인 승하차</h3>
+          <p id="finding-concentration" class="finding-copy"></p>
+          <p id="evidence-concentration" class="evidence"></p>
+        </div>
+        <img src="./assets/charts/01_hourly.svg" width="1200" height="640" alt="전체 시간대별 일평균 승하차 선그래프.">
+      </article>
+      <article class="finding">
+        <div>
+          <h3>평일 아침, 주말 오후</h3>
+          <p id="finding-days" class="finding-copy"></p>
+          <p id="evidence-days" class="evidence"></p>
+        </div>
+        <img src="./assets/charts/02_weekday_weekend.svg" width="1200" height="640" alt="같은 축으로 비교한 평일과 주말 일평균 승하차 선그래프.">
+      </article>
+      <article class="finding">
+        <div>
+          <h3>2호선, 그리고 잠실</h3>
+          <p id="finding-lines" class="finding-copy"></p>
+          <p id="evidence-lines" class="evidence"></p>
+        </div>
+        <img src="./assets/charts/03_lines.svg" width="1200" height="640" alt="호선별 일평균 승하차 막대그래프. 서울교통공사 관할 8개 호선 중 2호선의 합계가 가장 높다.">
+      </article>
+    </section>
+
+    <div class="upcoming wrap">
+      <section id="film" aria-labelledby="film-title">
+        <p class="section-label" lang="en">FILM</p>
+        <h2 id="film-title">도시의 심장박동</h2>
+        <p class="note">약 60초 · MP4 · 제작 예정</p>
+      </section>
+      <section id="journal" aria-labelledby="journal-title">
+        <p class="section-label" lang="en">JOURNAL</p>
+        <h2 id="journal-title">PULSE 뉴스저널</h2>
+        <p class="note">8페이지 · PDF · 제작 예정</p>
+      </section>
+    </div>
+
+    <section id="source" class="chapter source wrap" aria-labelledby="source-title">
+      <p class="section-label" lang="en">SOURCE</p>
+      <h2 id="source-title">자료와 계산 기준</h2>
+      <dl>
+        <dt>공식 자료</dt>
+        <dd>
+          서울교통공사 수송운영처의 역별·일별·시간대별 승하차인원 자료.
+          <span id="source-id">SRC-01</span>
+          <div class="source-links">
+            <a id="source-portal" href="https://www.data.go.kr/data/15048032/fileData.do">공공데이터포털 15048032 <span aria-hidden="true">↗</span></a>
+            <a id="source-download" href="https://data.seoul.go.kr/dataList/OA-12921/S/1/datasetView.do">서울 열린데이터광장 OA-12921 <span aria-hidden="true">↗</span></a>
+          </div>
+        </dd>
+        <dt>기간과 범위</dt>
+        <dd><span id="source-period">분석 기간을 불러오는 중입니다.</span> 서울교통공사 관할 1~8호선. 환승역은 호선·역번호별로 집계했습니다.</dd>
+        <dt>일평균</dt>
+        <dd><span id="source-days"></span> 승하차는 게이트에서 기록한 승차와 하차를 합한 건수입니다. 각 유형의 합계를 해당 날짜 수로 나눴습니다.</dd>
+        <dt>해석 한계</dt>
+        <dd>승하차 건수만으로 고유 이용자 수, 실제 열차 혼잡도, 이동 목적을 판단할 수 없습니다. 호선별 비교에서 역 수나 구간 길이 차이는 보정하지 않았습니다.</dd>
+        <dt>AI 활용 원칙</dt>
+        <dd>심장박동 그래픽은 도시 리듬의 비유이며 실제 생체신호가 아닙니다. 후속 콘텐츠에 AI 생성 또는 재구성 자료를 쓰면 사용 범위와 출처를 표시합니다.</dd>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="footer wrap">
+    <span>PULSE<span class="accent">.</span> <span class="footer-title" lang="en">THE RHYTHM OF SEOUL</span></span>
+    <a class="text-link" href="#top">맨 위로 <span aria-hidden="true">↑</span></a>
+  </footer>
+</body>
+</html>
