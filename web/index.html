@@ -34,10 +34,16 @@
         <p class="hero-subtitle" lang="en">THE RHYTHM OF SEOUL</p>
         <p class="hero-deck">도시의 리듬은 매일 같지 않다.</p>
       </div>
-      <img class="hero-signal" src="./assets/pulse-signal.svg" width="620" height="520" alt="">
+      <svg class="hero-signal" width="620" height="520" viewBox="0 0 620 520" fill="none" aria-hidden="true">
+        <use href="./assets/pulse-signal.svg#pulse-grid"></use>
+        <use class="hero-trace" href="./assets/pulse-signal.svg#pulse-trace"></use>
+      </svg>
       <div class="hero-bottom">
         <div class="hero-stat">
-          <p id="annual-total" class="hero-total">—</p>
+          <p class="hero-total">
+            <span id="annual-total">—</span>
+            <span id="annual-countup" aria-hidden="true" hidden></span>
+          </p>
           <p>연간 승하차 건수 <span class="hero-scope-detail">· 서울교통공사 관할 1~8호선</span></p>
         </div>
         <a class="text-link hero-link" href="#rhythm">리듬 탐색하기 <span aria-hidden="true">↓</span></a>
@@ -104,41 +110,58 @@
       <article class="finding">
         <div>
           <h3>두 시간대에 모인 승하차</h3>
+          <dl class="finding-metrics" id="metrics-concentration"></dl>
           <p id="finding-concentration" class="finding-copy"></p>
           <p id="evidence-concentration" class="evidence"></p>
         </div>
-        <img src="./assets/charts/01_hourly.svg" width="1200" height="640" alt="전체 시간대별 일평균 승하차 선그래프.">
+        <img src="./assets/charts/editorial/01_hourly.svg" width="400" height="290" alt="전체 시간대별 일평균 승하차 선그래프. 두 최고 구간을 원으로 표시했습니다.">
       </article>
       <article class="finding">
         <div>
           <h3>평일 아침, 주말 오후</h3>
+          <dl class="finding-metrics" id="metrics-days"></dl>
           <p id="finding-days" class="finding-copy"></p>
           <p id="evidence-days" class="evidence"></p>
         </div>
-        <img src="./assets/charts/02_weekday_weekend.svg" width="1200" height="640" alt="같은 축으로 비교한 평일과 주말 일평균 승하차 선그래프.">
+        <img src="./assets/charts/editorial/02_weekday_weekend.svg" width="400" height="290" alt="같은 축으로 비교한 평일 실선과 주말 점선의 일평균 승하차 그래프.">
       </article>
       <article class="finding">
         <div>
           <h3>2호선, 그리고 잠실</h3>
+          <dl class="finding-metrics" id="metrics-lines"></dl>
           <p id="finding-lines" class="finding-copy"></p>
           <p id="evidence-lines" class="evidence"></p>
         </div>
-        <img src="./assets/charts/03_lines.svg" width="1200" height="640" alt="호선별 일평균 승하차 막대그래프. 서울교통공사 관할 8개 호선 중 2호선의 합계가 가장 높다.">
+        <img src="./assets/charts/editorial/03_lines.svg" width="400" height="352" alt="호선별 일평균 승하차 막대그래프. 2호선을 붉게 강조했습니다.">
       </article>
     </section>
 
-    <div class="upcoming wrap">
-      <section id="film" aria-labelledby="film-title">
+    <section id="film" class="chapter film wrap" aria-labelledby="film-title">
+      <div class="media-heading">
         <p class="section-label" lang="en">FILM</p>
         <h2 id="film-title">도시의 심장박동</h2>
-        <p class="note">약 60초 · MP4 · 제작 예정</p>
-      </section>
-      <section id="journal" aria-labelledby="journal-title">
+      </div>
+      <div id="film-media" class="film-frame">
+        <!-- 완성본이 준비되면 이 영역을 controls가 있는 video 요소로 채웁니다. -->
+        <img src="./assets/pulse-signal.svg" width="620" height="520" alt="">
+        <p class="media-status"><strong>제작 예정</strong><span>약 60초 · MP4</span></p>
+      </div>
+    </section>
+
+    <section id="journal" class="chapter journal wrap" aria-labelledby="journal-title">
+      <div class="journal-copy">
         <p class="section-label" lang="en">JOURNAL</p>
         <h2 id="journal-title">PULSE 뉴스저널</h2>
-        <p class="note">8페이지 · PDF · 제작 예정</p>
-      </section>
-    </div>
+        <p class="section-deck">서울 지하철의 이동 리듬을 읽는 데 필요한 주요 발견과 집계 방법을 담습니다.</p>
+        <p class="media-status"><strong>제작 예정</strong><span>8페이지 · PDF</span></p>
+        <!-- PDF가 준비되면 이 위치에 열람 및 다운로드 링크를 추가합니다. -->
+      </div>
+      <div id="journal-cover" class="journal-cover" aria-hidden="true">
+        <!-- 최종 표지 이미지가 준비되면 이 표지 자리표시자를 교체합니다. -->
+        <span class="cover-type">PULSE<span class="accent">.</span></span>
+        <span class="cover-label" lang="en">THE RHYTHM OF SEOUL</span>
+      </div>
+    </section>
 
     <section id="source" class="chapter source wrap" aria-labelledby="source-title">
       <p class="section-label" lang="en">SOURCE</p>

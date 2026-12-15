@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="290" viewBox="0 0 400 290" role="img" aria-labelledby="title desc">
+<title id="title">하루 시간대별 평균 승하차</title>
+<desc id="desc">2025.01.01–2025.12.31 서울교통공사 관할 1~8호선, 일평균 승하차(만 건). 시간대별 연간 합계 ÷ 365일. 양 끝은 원본의 통합 구간.</desc>
+<rect width="400" height="290" fill="#111111"/>
+<g font-family="Pretendard, Inter, Segoe UI, Malgun Gothic, sans-serif">
+<text x="0" y="18" fill="#F5F5F5" font-size="18" text-anchor="start" font-weight="750">하루 시간대별 평균 승하차</text>
+<text x="0" y="40" fill="#AAAAAA" font-size="13" text-anchor="start" font-weight="400">2025.01.01–2025.12.31 · 서울교통공사 관할 1~8호선</text>
+<text x="0" y="62" fill="#AAAAAA" font-size="13" text-anchor="start" font-weight="400">일평균 승하차 · 만 건</text>
+<line x1="43" x2="387" y1="211.0" y2="211.0" stroke="#303030" stroke-width="1" stroke-dasharray=""/>
+<text x="34" y="216.0" fill="#AAAAAA" font-size="15" text-anchor="end" font-weight="400">0</text>
+<line x1="43" x2="387" y1="184.6" y2="184.6" stroke="#303030" stroke-width="1" stroke-dasharray=""/>
+<text x="34" y="189.6" fill="#AAAAAA" font-size="15" text-anchor="end" font-weight="400">20</text>
+<line x1="43" x2="387" y1="158.2" y2="158.2" stroke="#303030" stroke-width="1" stroke-dasharray=""/>
+<text x="34" y="163.2" fill="#AAAAAA" font-size="15" text-anchor="end" font-weight="400">40</text>
+<line x1="43" x2="387" y1="131.8" y2="131.8" stroke="#303030" stroke-width="1" stroke-dasharray=""/>
+<text x="34" y="136.8" fill="#AAAAAA" font-size="15" text-anchor="end" font-weight="400">60</text>
+<line x1="43" x2="387" y1="105.4" y2="105.4" stroke="#303030" stroke-width="1" stroke-dasharray=""/>
+<text x="34" y="110.4" fill="#AAAAAA" font-size="15" text-anchor="end" font-weight="400">80</text>
+<line x1="43" x2="387" y1="79.0" y2="79.0" stroke="#303030" stroke-width="1" stroke-dasharray=""/>
+<text x="34" y="84.0" fill="#AAAAAA" font-size="15" text-anchor="end" font-weight="400">100</text>
+<text x="43.0" y="232" fill="#AAAAAA" font-size="15" text-anchor="start" font-weight="400">06시 이전</text>
+<text x="133.53" y="232" fill="#AAAAAA" font-size="15" text-anchor="middle" font-weight="400">10시</text>
+<text x="205.95" y="232" fill="#AAAAAA" font-size="15" text-anchor="middle" font-weight="400">14시</text>
+<text x="296.47" y="232" fill="#AAAAAA" font-size="15" text-anchor="middle" font-weight="400">19시</text>
+<text x="387.0" y="232" fill="#AAAAAA" font-size="15" text-anchor="end" font-weight="400">24시 이후</text>
+<polyline fill="none" stroke="#E84135" stroke-width="2.5" stroke-dasharray="" stroke-linejoin="round" points="43.0,201.38 61.11,183.43 79.21,143.69 97.32,98.06 115.42,135.03 133.53,156.89 151.63,158.27 169.74,154.83 187.84,151.49 205.95,151.64 224.05,145.7 242.16,135.95 260.26,115.66 278.37,92.76 296.47,136.81 314.58,157.6 332.68,162.35 350.79,170.75 368.89,190.03 387.0,205.36"/>
+<circle cx="43.0" cy="201.38" r="1.35" fill="#E84135" stroke="#E84135" data-evidence-id="H-01"><title>전체 · 06시 이전 · 72,905건 · H-01</title></circle>
+<circle cx="61.11" cy="183.43" r="1.35" fill="#E84135" stroke="#E84135" data-evidence-id="H-02"><title>전체 · 06–07 · 208,881건 · H-02</title></circle>
+<circle cx="79.21" cy="143.69" r="1.35" fill="#E84135" stroke="#E84135" data-evidence-id="H-03"><title>전체 · 07–08 · 509,923건 · H-03</title></circle>
+<circle cx="97.32" cy="98.06" r="4" fill="#111111" stroke="#E84135" data-evidence-id="H-04"><title>전체 · 08–09 · 855,603건 · H-04</title></circle>
+<circle cx="115.42" cy="135.03" r="1.35" fill="#E84135" stroke="#E84135" data-evidence-id="H-05"><title>전체 · 09–10 · 575,541건 · H-05</title></circle>
+<circle cx="133.53" cy="156.89" r="1.35" fill="#E84135" stroke="#E84135" data-evidence-id="H-06"><title>전체 · 10–11 · 409,904건 · H-06</title></circle>
+<circle cx="151.63" cy="158.27" r="1.35" fill="#E84135" stroke="#E84135" data-evidence-id="H-07"><title>전체 · 11–12 · 399,503건 · H-07</title></circle>
+<circle cx="169.74" cy="154.83" r="1.35" fill="#E84135" stroke="#E84135" data-evidence-id="H-08"><title>전체 · 12–13 · 425,496건 · H-08</title></circle>
+<circle cx="187.84" cy="151.49" r="1.35" fill="#E84135" stroke="#E84135" data-evidence-id="H-09"><title>전체 · 13–14 · 450,852건 · H-09</title></circle>
+<circle cx="205.95" cy="151.64" r="1.35" fill="#E84135" stroke="#E84135" data-evidence-id="H-10"><title>전체 · 14–15 · 449,711건 · H-10</title></circle>
+<circle cx="224.05" cy="145.7" r="1.35" fill="#E84135" stroke="#E84135" data-evidence-id="H-11"><title>전체 · 15–16 · 494,669건 · H-11</title></circle>
+<circle cx="242.16" cy="135.95" r="1.35" fill="#E84135" stroke="#E84135" data-evidence-id="H-12"><title>전체 · 16–17 · 568,549건 · H-12</title></circle>
+<circle cx="260.26" cy="115.66" r="1.35" fill="#E84135" stroke="#E84135" data-evidence-id="H-13"><title>전체 · 17–18 · 722,282건 · H-13</title></circle>
+<circle cx="278.37" cy="92.76" r="4" fill="#111111" stroke="#E84135" data-evidence-id="H-14"><title>전체 · 18–19 · 895,792건 · H-14</title></circle>
+<circle cx="296.47" cy="136.81" r="1.35" fill="#E84135" stroke="#E84135" data-evidence-id="H-15"><title>전체 · 19–20 · 562,022건 · H-15</title></circle>
+<circle cx="314.58" cy="157.6" r="1.35" fill="#E84135" stroke="#E84135" data-evidence-id="H-16"><title>전체 · 20–21 · 404,552건 · H-16</title></circle>
+<circle cx="332.68" cy="162.35" r="1.35" fill="#E84135" stroke="#E84135" data-evidence-id="H-17"><title>전체 · 21–22 · 368,562건 · H-17</title></circle>
+<circle cx="350.79" cy="170.75" r="1.35" fill="#E84135" stroke="#E84135" data-evidence-id="H-18"><title>전체 · 22–23 · 304,918건 · H-18</title></circle>
+<circle cx="368.89" cy="190.03" r="1.35" fill="#E84135" stroke="#E84135" data-evidence-id="H-19"><title>전체 · 23–24 · 158,866건 · H-19</title></circle>
+<circle cx="387.0" cy="205.36" r="1.35" fill="#E84135" stroke="#E84135" data-evidence-id="H-20"><title>전체 · 24시 이후 · 42,738건 · H-20</title></circle>
+<line x1="0" x2="25" y1="254" y2="254" stroke="#E84135" stroke-width="2.5" stroke-dasharray=""/>
+<text x="33" y="258" fill="#F5F5F5" font-size="15" text-anchor="start" font-weight="400">전체 · 365일</text>
+<text x="0" y="283" fill="#AAAAAA" font-size="13" text-anchor="start" font-weight="400">자료  서울교통공사 · 서울 열린데이터광장 OA-12921</text>
+</g>
+</svg>

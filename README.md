@@ -108,7 +108,14 @@ if ($LASTEXITCODE -ne 0) { throw '분석이 완료되지 않았습니다.' }
 # 분석이 정상 종료되고 결과를 검토한 뒤 공개용 JSON과 차트를 갱신합니다.
 Copy-Item .\data\analysis\pulse_2025.json .\web\data\pulse_2025.json
 .\.venv\Scripts\python.exe .\scripts\make_charts.py
+.\.venv\Scripts\python.exe .\scripts\make_web_charts.py
 ```
+
+기존 SVG 세 장은 `web/assets/charts/`에, PULSE 웹 색상과 모바일 라벨을 적용한 별도 SVG 세 장은 `web/assets/charts/editorial/`에 보관합니다.
+
+### 후속 미디어 연결
+
+영상이 완성되면 `#film-media`의 제작 예정 내용을 `controls`가 있는 MP4 플레이어로 교체합니다. 뉴스저널은 `#journal-cover`에 실제 표지 이미지를 넣고, `#journal`의 제목 아래에 PDF 열람 링크와 `download` 링크를 연결합니다.
 
 ## 최종 산출물
 

@@ -8,6 +8,7 @@ const dayControls = byId("day-controls");
 const slider = byId("time-slot");
 const status = byId("load-status");
 const plot = { left: 48, right: 622, top: 18, bottom: 204 };
+const introDeadline = 1200; // Milliseconds from navigation start.
 
 function timeLabel(slot) {
   return slot.replace("-", "–").replace("시간대", "시").replace("시이", "시 이");
@@ -21,33 +22,93 @@ function writeEvidence(id, ...rows) {
   byId(id).textContent = `근거 ${rows.map((row) => row.evidence_id).join(" · ")}`;
 }
 
+function renderAnnualTotal(total) {
+  const result = byId("annual-total");
+  result.textContent = count.format(total);
+  const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+  const start = performance.now();
+  const duration = Math.min(900, introDeadline - start);
+  if (!motion || motion.matches || document.hidden || duration < 180 || !window.requestAnimationFrame) return;
+
+  const counter = byId("annual-countup");
+  counter.textContent = count.format(0);
+  counter.hidden = false;
+  result.classList.add("is-counting");
+
+  function finish() {
+    counter.hidden = true;
+    result.classList.remove("is-counting");
+  }
+
+  function update(now) {
+    if (counter.hidden) return;
+    const progress = (now - start) / duration;
+    if (motion.matches || document.hidden || progress >= 1) {
+      finish();
+      return;
+    }
+    const eased = 1 - (1 - Math.max(0, progress)) ** 3;
+    counter.textContent = count.format(Math.round(total * eased));
+    window.requestAnimationFrame(update);
+  }
+
+  window.setTimeout(finish, duration);
+  window.requestAnimationFrame(update);
+}
+
+function renderMetrics(id, ...metrics) {
+  const items = metrics.map(([label, value, unit]) => {
+    const item = document.createElement("div");
+    const term = document.createElement("dt");
+    const detail = document.createElement("dd");
+    const suffix = document.createElement("span");
+    term.textContent = label;
+    suffix.className = "metric-suffix";
+    suffix.textContent = unit;
+    detail.append(value, suffix);
+    item.append(term, detail);
+    return item;
+  });
+  byId(id).replaceChildren(...items);
+}
+
+function dailyInTenThousands(row) {
+  return tenThousands.format(row.daily_mean / 10000);
+}
+
 function narrative({ source, period, tables }, series) {
   const days = series["전체"][0].day_count;
   const total = series["전체"].reduce((sum, row) => sum + row.total, 0);
-  byId("annual-total").textContent = count.format(total);
+  renderAnnualTotal(total);
   byId("hero-year").textContent = `서울 지하철 · ${period.slice(0, 4)}`;
 
   const concentration = tables.concentration.find((row) => row.day_type === "전체");
   const first = series["전체"].find((row) => row.slot === concentration.first_slot);
   const second = series["전체"].find((row) => row.slot === concentration.second_slot);
+  renderMetrics("metrics-concentration", [
+    `${timeLabel(first.slot)}·${timeLabel(second.slot)} 연간 승하차 비중`, percentage.format(concentration.share_percent), "%",
+  ]);
   byId("finding-concentration").textContent =
-    `${timeLabel(first.slot)}에는 하루 평균 약 ${tenThousands.format(first.daily_mean / 10000)}만 건, ` +
-    `${timeLabel(second.slot)}에는 약 ${tenThousands.format(second.daily_mean / 10000)}만 건이 기록됐습니다. ` +
-    `두 시간대가 연간 승하차의 ${percentage.format(concentration.share_percent)}%를 차지했습니다.`;
+    `${timeLabel(first.slot)}에는 하루 평균 약 ${dailyInTenThousands(first)}만 건, ` +
+    `${timeLabel(second.slot)}에는 약 ${dailyInTenThousands(second)}만 건이 기록됐습니다.`;
   writeEvidence("evidence-concentration", first, second, concentration);
 
   const weekday = peakOf(series["평일"]);
   const weekend = peakOf(series["주말"]);
-  byId("finding-days").textContent =
-    `평일에는 ${timeLabel(weekday.slot)}(약 ${tenThousands.format(weekday.daily_mean / 10000)}만 건), ` +
-    `주말에는 ${timeLabel(weekend.slot)}(약 ${tenThousands.format(weekend.daily_mean / 10000)}만 건)의 일평균 승하차가 가장 많았습니다.`;
+  renderMetrics("metrics-days",
+    [`평일 ${timeLabel(weekday.slot)}`, dailyInTenThousands(weekday), "만 건"],
+    [`주말 ${timeLabel(weekend.slot)}`, dailyInTenThousands(weekend), "만 건"],
+  );
+  byId("finding-days").textContent = "평일과 주말의 시간대별 합계를 각각 해당 날짜 수로 나눠 일평균 최고 구간을 비교했습니다.";
   writeEvidence("evidence-days", weekday, weekend);
 
   const line = tables.lines.find((row) => row.rank === 1);
   const station = tables.stations.find((row) => row.rank === 1);
-  byId("finding-lines").textContent =
-    `호선 중 ${line.line}이 하루 평균 약 ${tenThousands.format(line.daily_mean / 10000)}만 건으로 가장 많았습니다. ` +
-    `호선·역번호별로는 ${station.line} ${station.station_name}역이 약 ${tenThousands.format(station.daily_mean / 10000)}만 건으로 가장 앞섰습니다.`;
+  renderMetrics("metrics-lines",
+    [`${line.line} 일평균`, dailyInTenThousands(line), "만 건"],
+    [`${station.line} ${station.station_name} 일평균`, dailyInTenThousands(station), "만 건"],
+  );
+  byId("finding-lines").textContent = "각각 호선별, 호선·역번호별 집계에서 승하차가 가장 많았습니다. 환승역은 호선별로 구분했습니다.";
   writeEvidence("evidence-lines", line, station);
 
   byId("source-id").textContent = source.id;
