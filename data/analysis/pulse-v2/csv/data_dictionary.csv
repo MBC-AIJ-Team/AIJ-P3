@@ -1,0 +1,14 @@
+﻿field,description
+evidence_id / v1_evidence_id,v2 고유 근거 ID / 기존 v1 근거 ID
+line / station_code,역 복합키. station_code는 문자열
+station_name / observed_names,마지막 관측의 대표 역명 / 원본 역명 이력
+slot_order,원본 시간대 순서 1–20. 이름은 explorer_summary.time_slots 참조
+month / weekday / weekday_order / date,월 1–12 / 요일 월~일 / 요일 순서 1–7 / ISO 날짜
+day_type / direction,전체·평일·주말 / 승차·하차. 전체 행은 평일·주말과 중복
+group_total / daily_mean,정수 건수 / group_total ÷ denominator_days
+denominator_days / observed_days,일평균 계산 분모 / 실제 관측 날짜 수
+line_scope_total / annual_base_total,호선 내부 비중 분모 / 동일 관할 전체 연간 비중 분모
+rank / display_order / top10_boundary_tie,최소 공동순위 / 1기반 표시 위치 / 10위 경계 동점 여부
+peer_median / reference_days,대상 날짜를 뺀 동일 요일 중앙값 / 해당 참조 날짜 수
+deviation / deviation_percent,대상 일합계 − 중앙값 / 편차 ÷ 중앙값 × 100
+source_id / period / unit / method_id,출처 ID / 기간 / 단위 / 계약 ID. 산식은 대응 JSON 메타데이터에 저장
