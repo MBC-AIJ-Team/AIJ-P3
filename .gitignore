@@ -261,6 +261,7 @@ credentials.*
 /outputs/presentation/v1.0/
 /outputs/release/
 /outputs/web-preview/
+/outputs/pulse-v2/preview/
 
 # Approved for local submission; public film release awaits approval.
 /web/assets/film/
