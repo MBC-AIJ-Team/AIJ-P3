@@ -91,10 +91,12 @@ VS Code에서 프로젝트 루트를 열면 Python 확장에 `.venv`가 기본 �
 ### 로컬 웹 실행
 
 ```powershell
-.\.venv\Scripts\python.exe -m http.server 8000 --bind 127.0.0.1 --directory web
+.\.venv\Scripts\python.exe -B .\scripts\serve_web.py
 ```
 
-[로컬 미리보기](http://127.0.0.1:8000/)에서 전체·평일·주말과 원본 시간대 20개를 비교하고, JOURNAL에서 뉴스저널을 열거나 내려받을 수 있습니다. 웹은 커밋된 집계 JSON을 사용하므로 원본 CSV 없이도 실행됩니다.
+[로컬 미리보기](http://127.0.0.1:8000/)에서 전체·평일·주말과 원본 시간대 20개를 비교하고, FILM에서 영상을 재생하고 JOURNAL에서 뉴스저널을 열거나 내려받을 수 있습니다. 이 로컬 서버는 MP4 탐색에 필요한 HTTP 바이트 범위 요청을 지원합니다. 다른 포트는 `--port 8001`처럼 지정합니다. 웹은 커밋된 집계 JSON을 사용하므로 원본 CSV 없이도 실행됩니다.
+
+FILM 자산은 공개 승인 전까지 저장소와 분리합니다. 제출 ZIP의 `02_INTERACTIVE_WEB/`에는 재생 가능한 `web/assets/film/`이 포함됩니다. 저장소를 새로 내려받은 경우 승인된 `PULSE_FINAL_v1.0.mp4`와 `PULSE_FINAL_POSTER.png`를 같은 상대 경로에 배치합니다.
 
 ### 분석과 차트 다시 생성
 
@@ -128,7 +130,7 @@ PULSE 뉴스저널 v1.0은 웹의 JOURNAL 섹션에서 열거나 내려받을 �
 
 ## 개발 진행 현황
 
-현재 **PRE-FINAL**입니다. 웹 v1.1과 뉴스저널 v1.0을 연결했고, STEP 06의 문서·발표 자료를 인수해 STEP 07-1 사전 통합 검수를 수행했습니다. 개인 영상은 보류 중이며 웹과 발표 자료에 삽입 예정 영역이 있습니다. GitHub Pages 공개는 최종 통합 검수 이후 진행합니다. [사전 통합 검수 및 최종 제출 체크리스트](docs/reports/prefinal-integration.md)
+현재 **제출용 v1.0**입니다. 웹 v1.1과 뉴스저널 v1.0을 연결했고 60초 영상 v1.0을 로컬 웹과 발표 PPTX에 통합했습니다. 발표 PDF는 정적 대체 자료입니다. 문서, 웹, 영상과 뉴스저널은 로컬 최종 제출 ZIP에 담았습니다. GitHub Pages 공개와 프로젝트 종료는 사용자 승인 이후 진행합니다. [STEP 07-2 통합 검증과 공개 조건](docs/reports/release-integration.md)
 
 ## 데이터 및 AI 콘텐츠 이용 원칙
 

@@ -142,9 +142,11 @@
         <h2 id="film-title">도시의 심장박동</h2>
       </div>
       <div id="film-media" class="film-frame">
-        <!-- 완성본이 준비되면 이 영역을 controls가 있는 video 요소로 채웁니다. -->
-        <img src="./assets/pulse-signal.svg" width="620" height="520" alt="">
-        <p class="media-status"><strong>제작 예정</strong><span>약 60초 · MP4</span></p>
+        <video controls playsinline preload="metadata" poster="./assets/film/PULSE_FINAL_POSTER.png"
+               aria-label="PULSE 도시의 심장박동 60초 영상">
+          <source src="./assets/film/PULSE_FINAL_v1.0.mp4" type="video/mp4">
+          <a href="./assets/film/PULSE_FINAL_v1.0.mp4">PULSE 영상 내려받기</a>
+        </video>
       </div>
     </section>
 
