@@ -257,12 +257,18 @@ credentials.*
 !/outputs/film/.gitkeep
 /outputs/journal/*
 !/outputs/journal/.gitkeep
+/outputs/presentation/v1.0/
 /outputs/web-preview/
 
 # Work handoff drafts
 /docs/planning/PULSE_통합기획서_v1.0.*
 /docs/reports/작업_결과보고서.md
 /docs/reports/핵심_인사이트_기사_초안.md
+
+# STEP 06 PRE-FINAL handoff
+/docs/planning/step06-prefinal/
+/docs/reports/step06-prefinal/
+/docs/presentation/step06-prefinal/
 
 # CapCut project files
 CapCut/
