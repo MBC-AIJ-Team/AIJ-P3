@@ -221,3 +221,40 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# PULSE local configuration and credentials
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets.*
+credentials.*
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+*~
+
+# Raw data, unreviewed material, and original video
+/data/raw/*
+!/data/raw/.gitkeep
+/data/unreviewed/
+/media/unreviewed/
+/media/video-originals/
+/media/**/*.mp4
+/media/**/*.mov
+/media/**/*.mkv
+/media/**/*.avi
+/media/**/*.mxf
+/media/**/*.webm
+/outputs/film/*
+!/outputs/film/.gitkeep
+
+# CapCut project files
+CapCut/
+*.capcut
+draft_content.json
+draft_meta_info.json
