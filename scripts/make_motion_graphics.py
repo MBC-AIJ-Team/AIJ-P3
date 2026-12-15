@@ -14,7 +14,6 @@ from xml.etree import ElementTree as ET
 
 from fontTools.ttLib import TTFont
 from PIL import Image, ImageColor, ImageDraw, ImageFont
-from resvg_py import svg_to_bytes
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -78,6 +77,8 @@ def ease(value):
 
 
 def svg_layer(path, visible_id):
+    from resvg_py import svg_to_bytes
+
     svg = ET.parse(path).getroot()
     for child in list(svg):
         if child.tag != f"{{{SVG_NS}}}defs" and child.get("id") != visible_id:
