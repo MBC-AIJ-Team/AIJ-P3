@@ -8,7 +8,8 @@ import path from "node:path";
 import { setTimeout as pause } from "node:timers/promises";
 
 const root = process.env.PULSE_TEST_URL || "http://127.0.0.1:8002/";
-const output = "outputs/pulse-v2/preview";
+const finalPreview = process.env.PULSE_FINAL_PREVIEW === "1";
+const output = "outputs/pulse-v2/" + (finalPreview ? "final-preview" : "preview");
 const sectionIds = ["city-clock", "heatmap", "ranking", "profile", "directions", "calendar", "monthly", "distribution",
   "concentration"];
 const withMap = process.env.PULSE_TEST_MAP === "1";
@@ -57,6 +58,16 @@ async function loadSection(id) {
   await evaluate((name) => document.getElementById(name).scrollIntoView(), id);
   await until(() => evaluate((name) => document.querySelector('[data-panel="' + name + '"]').dataset.ready === "true",
     id), id);
+}
+
+async function capture(name, selector) {
+  const rect = await evaluate((target) => {
+    const box = document.querySelector(target).getBoundingClientRect();
+    const x = Math.max(0, Math.floor(box.left - 12));
+    const right = Math.min(innerWidth, Math.ceil(box.right + 12));
+    return { x, y: Math.floor(box.top + scrollY), width: right - x, height: Math.ceil(box.height) };
+  }, selector);
+  await screenshot(name, rect);
 }
 
 async function viewport(width, height, mobile = false) {
@@ -252,6 +263,10 @@ try {
     });
     assert.equal(mapStates, 36);
     console.log("PASS: map routes, directions, exact station counts, common bubble area and playback (36 states)");
+  } else {
+    await loadSection("pulse-map");
+    assert.ok(await evaluate(() => document.querySelector('#pulse-map [data-panel]').textContent.includes("로컬 미리보기")));
+    console.log("PASS: PULSE MAP unavailable message with the default server");
   }
   const explorerChecks = await evaluate(async () => {
     const read = async (name) => {
@@ -373,15 +388,34 @@ try {
     await pause(230);
     const layout = await evaluate(() => ({
       viewport: innerWidth, document: document.documentElement.scrollWidth,
-      panels: [...document.querySelectorAll(".explore-section")].filter((item) => item.scrollWidth > item.clientWidth + 2)
+      panels: [...document.querySelectorAll(".explore-section, .data-break, .chapter-nav")]
+        .filter((item) => item.scrollWidth > item.clientWidth + 2)
         .map((item) => item.id),
     }));
     assert.equal(layout.viewport, width);
     assert.ok(layout.document <= width, "Page overflow " + width + ": " + layout.document);
     assert.deepEqual(layout.panels, [], "Section overflow " + width);
   }
+  assert.ok(await evaluate(() => {
+    const bars = [...document.querySelectorAll(".clock-bars line")];
+    const first = getComputedStyle(bars[0]);
+    const last = getComputedStyle(bars.at(-1));
+    return first.animationName === "clock-grow" && first.animationDelay === "0s" && parseFloat(last.animationDelay) > 0;
+  }), "staggered clock entrance animation");
   await cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
   assert.ok(await evaluate(() => getComputedStyle(document.querySelector(".bar-track i")).transitionDuration === "0s"));
+  assert.ok(await evaluate(() => ["#city-clock .clock-bars line", ".hero-mini polyline"].every((selector) =>
+    getComputedStyle(document.querySelector(selector)).animationName === "none")));
+  for (const id of withMap ? ["clock-slot", "map-slot"] : ["clock-slot"]) {
+    const value = await evaluate((name) => {
+      const slider = document.getElementById(name);
+      slider.focus();
+      return Number(slider.value);
+    }, id);
+    await cdp("Input.dispatchKeyEvent", { type: "rawKeyDown", key: "ArrowRight", code: "ArrowRight", windowsVirtualKeyCode: 39 });
+    await cdp("Input.dispatchKeyEvent", { type: "keyUp", key: "ArrowRight", code: "ArrowRight", windowsVirtualKeyCode: 39 });
+    assert.equal(await evaluate((name) => Number(document.getElementById(name).value), id), value + 1);
+  }
   await evaluate(() => {
     document.querySelector("#heatmap").scrollIntoView();
     document.querySelector(".heat-grid button").focus();
@@ -404,28 +438,95 @@ try {
   console.log("PASS: five viewport widths, keyboard, emulated touch and reduced motion");
 
   if (process.env.PULSE_SKIP_CAPTURES !== "1") {
-  await viewport(1920, 1080);
-  await cdp("Page.navigate", { url: root + "explore.html" });
-  await until(() => evaluate(() => Boolean(document.querySelector(".explore-annual"))), "capture hero");
-  for (const id of sectionIds) await loadSection(id);
-  await evaluate(() => window.scrollTo(0, 0));
-  await pause(250);
-  const fullSize = () => evaluate(() => ({ x: 0, y: 0, width: innerWidth, height: document.documentElement.scrollHeight }));
-  await screenshot("EXPLORE_DESKTOP_1920", await fullSize());
-  for (const id of sectionIds) {
-    const rect = await evaluate((name) => {
-      const box = document.getElementById(name).getBoundingClientRect();
-      return { x: Math.floor(box.x) - 12, y: Math.floor(box.y + scrollY), width: Math.ceil(box.width) + 24,
-        height: Math.ceil(box.height) };
-    }, id);
-    await screenshot(id.toUpperCase(), rect);
+    await viewport(1920, 1080);
+    await cdp("Page.navigate", { url: root + "explore.html" });
+    await until(() => evaluate(() => Boolean(document.querySelector(".explore-annual"))), "capture hero");
+    for (const id of sectionIds) await loadSection(id);
+    const breaks = ["weekday", "calendar", "concentration"];
+    for (const id of breaks) {
+      await evaluate((name) => document.getElementById("break-" + name).scrollIntoView(), id);
+      await until(() => evaluate((name) => document.querySelector('[data-break="' + name + '"]').dataset.ready, id),
+        "capture break " + id);
+    }
+    await evaluate(async () => {
+      await document.fonts.ready;
+      window.scrollTo(0, 0);
+    });
+    await pause(250);
+    const fullSize = () => evaluate(() => ({ x: 0, y: 0, width: innerWidth, height: document.documentElement.scrollHeight }));
+    await screenshot("EXPLORE_DESKTOP_1920", await fullSize());
+    for (const id of sectionIds) await capture(id.toUpperCase(), "#" + id);
+    if (finalPreview) {
+      await capture("HERO", ".explore-hero");
+      for (const id of breaks) await capture("DATA_BREAK_" + id.toUpperCase(), "#break-" + id);
+      if (withMap) {
+        for (const [name, scope, order] of [["MORNING", "전체", 4], ["EVENING", "평일", 14], ["WEEKEND", "주말", 9]]) {
+          await evaluate((day, slot) => {
+            const [select] = document.querySelectorAll("#pulse-map select");
+            select.value = day;
+            select.dispatchEvent(new Event("change", { bubbles: true }));
+            const input = document.getElementById("map-slot");
+            input.value = slot;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }, scope, order);
+          await capture("PULSE_MAP_" + name, "#pulse-map");
+        }
+      }
+      const overall = cityTotals["전체/전체"];
+      const peakSlot = overall.indexOf(Math.max(...overall)) + 1;
+      for (const [name, day, line, order] of [["ALL_PEAK", "전체", "전체", peakSlot], ["WEEKEND_LATE", "주말", "2호선", 20]]) {
+        await evaluate((day, line, order) => {
+          const clock = document.getElementById("city-clock");
+          clock.querySelector('[data-choice="' + day + '"]').click();
+          const select = clock.querySelector("select");
+          select.value = line;
+          select.dispatchEvent(new Event("change", { bubbles: true }));
+          const input = document.getElementById("clock-slot");
+          input.value = order;
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+        }, day, line, order);
+        await capture("CITY_CLOCK_" + name, "#city-clock");
+      }
+      await evaluate(() => {
+        const input = document.getElementById("race-slot");
+        input.value = 4;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        document.getElementById("race-play").click();
+      });
+      await until(() => evaluate(() => Number(document.getElementById("race-slot").value) > 4), "ranking capture playback");
+      await capture("RANKING_PLAYING", "#ranking");
+      await evaluate(() => document.getElementById("race-play").click());
+      await capture("RANKING_PAUSED", "#ranking");
+      await cdp("Page.navigate", { url: root + "explore.html" });
+      await until(() => evaluate(() => Boolean(document.querySelector(".explore-annual"))), "mobile capture hero");
+      for (const id of sectionIds) await loadSection(id);
+      for (const id of breaks) {
+        await evaluate((name) => document.getElementById("break-" + name).scrollIntoView(), id);
+        await until(() => evaluate((name) => document.querySelector('[data-break="' + name + '"]').dataset.ready, id),
+          "mobile capture break " + id);
+      }
+    }
+    await viewport(390, 844, true);
+    await evaluate(() => window.scrollTo(0, 0));
+    await pause(250);
+    await screenshot("EXPLORE_MOBILE_390", await fullSize());
+    console.log("PASS: PNG captures");
   }
-  await viewport(390, 844, true);
-  await evaluate(() => window.scrollTo(0, 0));
-  await pause(250);
-  await screenshot("EXPLORE_MOBILE_390", await fullSize());
-  console.log("PASS: PNG captures");
+
+  await cdp("Page.navigate", { url: root + "index.html" });
+  for (const [id, chapter] of withMap ? [["pulse-map", "place"], ["city-clock", "time"]] : [["city-clock", "time"]]) {
+    await cdp("Page.navigate", { url: root + "explore.html#" + id });
+    await until(() => evaluate((name) => document.querySelector('[data-panel="' + name + '"]')?.dataset.ready, id), id + " ready");
+    await pause(450);
+    const link = await evaluate((name) => ({
+      active: document.querySelector('.chapter-nav a[aria-current="location"]')?.hash,
+      top: document.getElementById(name).getBoundingClientRect().top,
+    }), id);
+    assert.equal(link.active, "#" + chapter, id + " chapter");
+    assert.ok(link.top >= 0 && link.top <= 100, id + " anchor position");
+    await cdp("Page.navigate", { url: root + "index.html" });
   }
+  console.log("PASS: direct links and current chapter in a fresh navigation");
 
   await viewport(1366, 768);
   await cdp("Page.navigate", { url: root + "index.html" });
@@ -485,6 +586,14 @@ try {
   await cdp("Network.setBlockedURLs", { urls: [] });
   await evaluate(() => document.querySelector("#explore-intro button").click());
   await until(() => evaluate(() => Boolean(document.querySelector(".explore-annual"))), "data retry success");
+  if (withMap) {
+    await cdp("Network.setBlockedURLs", { urls: [root + "__pulse_local__/geometry.json"] });
+    await evaluate(() => document.getElementById("pulse-map").scrollIntoView());
+    await until(() => evaluate(() => Boolean(document.querySelector('#pulse-map [role="alert"]'))), "map error notice");
+    await cdp("Network.setBlockedURLs", { urls: [] });
+    await evaluate(() => document.querySelector("#pulse-map .ex-error button").click());
+    await until(() => evaluate(() => document.querySelector('[data-panel="pulse-map"]').dataset.ready), "map retry success");
+  }
   console.log("PASS: forced JSON failure message and successful retry");
 } finally {
   if (ws?.readyState === WebSocket.OPEN) await Promise.race([cdp("Browser.close").catch(() => {}), pause(500)]);

@@ -173,7 +173,20 @@ function syncChapter() {
 
 addEventListener("scroll", syncChapter, { passive: true });
 addEventListener("resize", syncChapter);
-new ResizeObserver(syncChapter).observe(document.querySelector("main"));
+const main = document.querySelector("main");
+let initialAnchor = document.getElementById(location.hash.slice(1));
+if (!initialAnchor?.matches(".explore-section, .explore-chapter, .data-break")) initialAnchor = null;
+if (initialAnchor) {
+  const releaseAnchor = () => { initialAnchor = null; };
+  for (const event of ["wheel", "touchstart", "pointerdown", "keydown", "hashchange"]) {
+    addEventListener(event, releaseAnchor, { once: true, passive: true });
+  }
+}
+new ResizeObserver(() => {
+  // A lazily mounted section above a fresh deep link can push its target away.
+  if (initialAnchor) initialAnchor.scrollIntoView({ block: "start" });
+  syncChapter();
+}).observe(main);
 
 await intro();
 const observer = new IntersectionObserver((entries) => {
