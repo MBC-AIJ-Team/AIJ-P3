@@ -266,6 +266,11 @@ try {
   } else {
     await loadSection("pulse-map");
     assert.ok(await evaluate(() => document.querySelector('#pulse-map [data-panel]').textContent.includes("로컬 미리보기")));
+    if (process.env.PULSE_TEST_PUBLIC === "1") {
+      await evaluate(() => document.querySelector('#pulse-map [data-panel] a[href="#profile"]').click());
+      await until(() => evaluate(() => location.hash === "#profile"), "public station profile replacement");
+      await loadSection("profile");
+    }
     console.log("PASS: PULSE MAP unavailable message with the default server");
   }
   const explorerChecks = await evaluate(async () => {
@@ -514,6 +519,11 @@ try {
   }
 
   await cdp("Page.navigate", { url: root + "index.html" });
+  await until(() => evaluate(() => Boolean(document.querySelector(".masthead a[href='./explore.html']"))), "STORY navigation");
+  await evaluate(() => document.querySelector(".masthead a[href='./explore.html']").click());
+  await until(() => evaluate(() => location.pathname.endsWith("/explore.html") && Boolean(document.querySelector(".explore-annual"))), "STORY to EXPLORE");
+  await evaluate(() => document.querySelector(".masthead a[href='./index.html']").click());
+  await until(() => evaluate(() => location.pathname.endsWith("/index.html") && Boolean(document.querySelector("#journal"))), "EXPLORE to STORY");
   for (const [id, chapter] of withMap ? [["pulse-map", "place"], ["city-clock", "time"]] : [["city-clock", "time"]]) {
     await cdp("Page.navigate", { url: root + "explore.html#" + id });
     await until(() => evaluate((name) => document.querySelector('[data-panel="' + name + '"]')?.dataset.ready, id), id + " ready");
@@ -526,7 +536,7 @@ try {
     assert.ok(link.top >= 0 && link.top <= 100, id + " anchor position");
     await cdp("Page.navigate", { url: root + "index.html" });
   }
-  console.log("PASS: direct links and current chapter in a fresh navigation");
+  console.log("PASS: STORY and EXPLORE links, direct links and current chapter in a fresh navigation");
 
   await viewport(1366, 768);
   await cdp("Page.navigate", { url: root + "index.html" });
@@ -553,30 +563,59 @@ try {
     const pdf = [...document.querySelectorAll(".journal-links a")];
     const video = document.querySelector("video");
     const response = await fetch(pdf[0].href, { method: "HEAD" });
-    const partial = await fetch(video.currentSrc, { headers: { Range: "bytes=0-63" } });
-    video.scrollIntoView({ block: "center" });
-    await video.play();
-    const deadline = performance.now() + 5000;
-    while (video.currentTime === 0 && performance.now() < deadline) {
-      await new Promise((resolve) => setTimeout(resolve, 75));
+    let film = null;
+    if (video) {
+      const partial = await fetch(video.currentSrc || video.querySelector("source").src, { headers: { Range: "bytes=0-63" } });
+      video.scrollIntoView({ block: "center" });
+      await video.play();
+      const deadline = performance.now() + 5000;
+      while (video.currentTime === 0 && performance.now() < deadline) {
+        await new Promise((resolve) => setTimeout(resolve, 75));
+      }
+      const played = video.currentTime > 0 && !video.paused;
+      video.pause();
+      video.currentTime = 29;
+      film = { duration: video.duration, range: partial.status, played, seek: video.currentTime };
     }
-    const played = video.currentTime > 0 && !video.paused;
-    video.pause();
-    video.currentTime = 29;
     return { verified, pdf: response.ok && response.headers.get("content-type") === "application/pdf",
-      download: pdf[1].hasAttribute("download") && pdf[0].href === pdf[1].href, duration: video.duration,
-      range: partial.status, played, seek: video.currentTime, link: document.querySelector(".masthead a[href='./explore.html']") !== null,
+      download: pdf[0].target === "_blank" && pdf[0].href === pdf[1].href ? pdf[1].download : "",
+      film, link: document.querySelector(".masthead a[href='./explore.html']") !== null,
       cover: document.querySelector("#journal-cover").naturalWidth > 0 };
   });
-  assert.deepEqual(story, { verified: 60, pdf: true, download: true, duration: 60, range: 206, played: true, seek: 29,
-    link: true, cover: true });
+  const journal = process.env.PULSE_TEST_JOURNAL || "PULSE_JOURNAL.pdf";
+  const publicCandidate = process.env.PULSE_TEST_PUBLIC === "1";
+  assert.deepEqual(story, { verified: 60, pdf: true, download: journal,
+    film: publicCandidate ? null : { duration: 60, range: 206, played: true, seek: 29 }, link: true, cover: true });
   const downloads = path.join(browserProfile, "downloads");
   await cdp("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: downloads });
-  await evaluate(() => document.querySelector(".journal-links a[download]").click());
-  const downloaded = await until(() => fs.readFile(path.join(downloads, "PULSE_JOURNAL.pdf")).catch(() => null), "PDF download");
-  assert.ok(downloaded.equals(await fs.readFile("web/assets/journal/PULSE_JOURNAL.pdf")), "Downloaded PDF matches original");
+  const approvedPdf = await fs.readFile(path.join(process.env.PULSE_TEST_WEB || "web", "assets", "journal", journal));
+  if (process.env.PULSE_TEST_JOURNAL) {
+    await viewport(390, 844, true);
+    assert.ok(await evaluate(() => document.querySelector(".media-status").textContent.includes("16페이지")));
+    const openUrl = await evaluate(() => {
+      const link = document.querySelector(".journal-links a[target='_blank']");
+      link.scrollIntoView();
+      link.click();
+      return link.href;
+    });
+    const pdfTab = await until(async () => (await (await fetch("http://127.0.0.1:" + port + "/json/list")).json())
+      .find((target) => target.type === "page" && target.url === openUrl), "PDF opened in a new tab");
+    await cdp("Target.closeTarget", { targetId: pdfTab.id });
+    await cdp("Page.bringToFront");
+  }
+  await evaluate(() => {
+    const link = document.querySelector(".journal-links a[download]");
+    link.scrollIntoView();
+    link.click();
+  });
+  const downloaded = await until(async () => {
+    const bytes = await fs.readFile(path.join(downloads, journal)).catch(() => null);
+    return bytes?.length === approvedPdf.length ? bytes : null;
+  }, "PDF download");
+  assert.ok(downloaded.equals(approvedPdf), "Downloaded PDF matches original");
   assert.deepEqual(failures, [], "Normal console and HTTP log");
-  console.log("PASS: STORY 60 states, PDF and actual download, cover, video playback and seek, clean console and HTTP");
+  console.log("PASS: STORY 60 states, PDF and actual download, cover, clean console and HTTP" +
+    (publicCandidate ? ", no video asset" : ", video playback and seek"));
 
   expectedFailure = true;
   await cdp("Network.setCacheDisabled", { cacheDisabled: true });
@@ -588,7 +627,10 @@ try {
   await until(() => evaluate(() => Boolean(document.querySelector(".explore-annual"))), "data retry success");
   if (withMap) {
     await cdp("Network.setBlockedURLs", { urls: [root + "__pulse_local__/geometry.json"] });
-    await evaluate(() => document.getElementById("pulse-map").scrollIntoView());
+    await viewport(1366, 768);
+    await cdp("Page.navigate", { url: root + "explore.html?map-retry#pulse-map" });
+    await until(() => evaluate(() => Boolean(document.querySelector(".explore-annual"))), "map retry page");
+    await evaluate(() => document.getElementById("pulse-map").scrollIntoView({ behavior: "instant", block: "center" }));
     await until(() => evaluate(() => Boolean(document.querySelector('#pulse-map [role="alert"]'))), "map error notice");
     await cdp("Network.setBlockedURLs", { urls: [] });
     await evaluate(() => document.querySelector("#pulse-map .ex-error button").click());

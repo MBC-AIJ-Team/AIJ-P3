@@ -86,6 +86,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--directory", type=Path, default=root / "web")
+    parser.add_argument("--analysis", type=Path, default=root / "data/analysis/pulse-v2/json",
+                        help="directory containing the approved map aggregation JSON")
     parser.add_argument("--pulse-map", type=Path, metavar="PROTOTYPE_DIRECTORY",
                         help="enable approved local spatial preview from the v1.2 ZIP and v1.3 HTML")
     args = parser.parse_args()
@@ -93,7 +95,7 @@ def main():
     if not directory.is_dir():
         parser.error(f"Directory does not exist: {directory}")
     try:
-        pulse_map = prepare_preview(args.pulse_map, root / "data/analysis/pulse-v2/json") if args.pulse_map else {}
+        pulse_map = prepare_preview(args.pulse_map, args.analysis) if args.pulse_map else {}
     except (OSError, ValueError, KeyError) as error:
         parser.error(str(error))
     handler = partial(StaticHandler, directory=directory, pulse_map=pulse_map)
