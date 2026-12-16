@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111111">
-  <meta name="description" content="2025년 서울 지하철의 승하차 데이터를 여덟 가지 시각화로 탐색합니다.">
+  <meta name="description" content="2025년 서울 지하철의 승하차 데이터를 열 가지 시각화로 탐색합니다.">
   <title>EXPLORE — PULSE</title>
   <link rel="icon" href="./assets/pulse-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
@@ -38,6 +38,7 @@
       <p class="explore-deck">하나의 도시. 서로 다른 수많은 리듬.</p>
       <div id="explore-intro" aria-busy="true"><p role="status">호선별 데이터를 불러오는 중입니다.</p></div>
       <nav class="explore-index" aria-label="시각화 이동">
+        <a href="#city-clock" lang="en">CITY CLOCK <span aria-hidden="true">↓</span></a>
         <a href="#heatmap" lang="en">HEATMAP <span aria-hidden="true">↓</span></a>
         <a href="#ranking" lang="en">RANKING RACE <span aria-hidden="true">↓</span></a>
         <a href="#pulse-map" lang="en">PULSE MAP <span aria-hidden="true">↓</span></a>
@@ -52,6 +53,12 @@
     </section>
     <div class="explore-chapter" id="time">
     <header class="chapter-heading wrap"><p lang="en">TIME<span>.</span></p><span>시간에 따라 달라지는 이용량</span></header>
+    <section id="city-clock" class="explore-section wrap" aria-labelledby="city-clock-title">
+      <p class="explore-label" lang="en">CITY CLOCK</p>
+      <h2 id="city-clock-title" lang="en">THE CIRCLE OF LIFE<span class="accent">.</span></h2>
+      <p class="explore-deck">서울 지하철의 하루를 원형으로 펼쳤습니다. 막대 길이는 구간별 일평균 승하차 건수입니다.</p>
+      <div class="explore-content" data-panel="city-clock"></div>
+    </section>
     <section id="heatmap" class="explore-section wrap" aria-labelledby="heatmap-title">
       <p class="explore-label" lang="en">HEATMAP</p>
       <h2 id="heatmap-title">호선마다 다른 하루</h2>

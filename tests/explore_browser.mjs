@@ -9,9 +9,10 @@ import { setTimeout as pause } from "node:timers/promises";
 
 const root = process.env.PULSE_TEST_URL || "http://127.0.0.1:8002/";
 const output = "outputs/pulse-v2/preview";
-const sectionIds = ["heatmap", "ranking", "profile", "directions", "calendar", "monthly", "distribution", "concentration"];
+const sectionIds = ["city-clock", "heatmap", "ranking", "profile", "directions", "calendar", "monthly", "distribution",
+  "concentration"];
 const withMap = process.env.PULSE_TEST_MAP === "1";
-if (withMap) sectionIds.splice(2, 0, "pulse-map");
+if (withMap) sectionIds.splice(3, 0, "pulse-map");
 const browserPath = process.env.PULSE_CHROME || "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const browserProfile = await fs.mkdtemp(path.join(os.tmpdir(), "pulse-explore-"));
 await fs.mkdir(output, { recursive: true });
@@ -100,7 +101,8 @@ try {
     .filter((url) => url.includes("/data/explorer/")).map((url) => url.split("/").at(-1)).sort());
   assert.deepEqual(initial, ["explorer_summary.json", "line_hourly.json"]);
   assert.ok(await evaluate(() => performance.getEntriesByType("resource").every(({ name }) =>
-    !name.includes("/__pulse_local__/") && !name.endsWith("/explore-map.js"))), "map stays lazy");
+    !name.includes("/__pulse_local__/") && !name.endsWith("/explore-map.js") && !name.endsWith("/explore-clock.js"))),
+    "new panels stay lazy");
   for (const name of await fs.readdir("web/data/explorer")) {
     const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
     const analysis = sha(await fs.readFile("data/analysis/pulse-v2/json/" + name));
@@ -123,6 +125,70 @@ try {
       document.querySelector('.chapter-nav a[aria-current="location"]')?.hash === "#" + name, id), "chapter " + id);
   }
   console.log("PASS: three data breaks and four chapter links with current location");
+  const cityTotals = {};
+  const cube = JSON.parse(await fs.readFile("data/analysis/pulse-v2/json/station_cube.json", "utf8"));
+  for (const row of cube.rows) {
+    const cell = Object.fromEntries(cube.columns.map((name, index) => [name, row[index]]));
+    for (const day of ["전체", cell.day_type]) {
+      for (const line of ["전체", cell.line]) {
+        const key = day + "/" + line;
+        const slots = cityTotals[key] ??= Array(20).fill(0);
+        slots[cell.slot_order - 1] += cell.group_total;
+      }
+    }
+  }
+  const city = await evaluate(async (expected) => {
+    const clock = document.querySelector("#city-clock");
+    const route = clock.querySelector("select");
+    const range = clock.querySelector("input");
+    const detail = clock.querySelector(".ex-detail");
+    const play = clock.querySelector("button[aria-pressed]:not([data-choice])");
+    const bars = [...clock.querySelectorAll(".clock-bars line")];
+    const dayCounts = { "전체": 365, "평일": 261, "주말": 104 };
+    const maximum = Math.max(...Object.entries(expected).flatMap(([key, values]) =>
+      values.map((total) => total / dayCounts[key.split("/")[0]])));
+    const format = (value) => value.toLocaleString("ko-KR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const event = (field, value, kind) => {
+      field.value = value;
+      field.dispatchEvent(new Event(kind, { bubbles: true }));
+    };
+    let verified = 0;
+    let firstAngle;
+    for (const [key, totals] of Object.entries(expected)) {
+      const [day, line] = key.split("/");
+      clock.querySelector('[data-choice="' + day + '"]').click();
+      event(route, line, "change");
+      const peak = totals.indexOf(Math.max(...totals));
+      for (const [index, total] of totals.entries()) {
+        event(range, index + 1, "input");
+        const bar = bars[index];
+        const x = Number(bar.getAttribute("x1"));
+        const y = Number(bar.getAttribute("y1"));
+        const angle = Math.atan2(y - 250, x - 250);
+        firstAngle ??= angle;
+        const intended = firstAngle + index * Math.PI / 10;
+        const distance = Math.hypot(x - Number(bar.getAttribute("x2")), y - Number(bar.getAttribute("y2")));
+        if (Number(detail.dataset.count) !== total || Number(detail.dataset.peak) !== peak + 1 ||
+            !detail.textContent.includes(format(total / dayCounts[day]) + "건/일") ||
+            !bar.classList.contains("is-selected") || !bars[peak].classList.contains("is-peak") ||
+            Math.abs(Math.sin(angle) - Math.sin(intended)) > 1e-9 ||
+            Math.abs(Math.cos(angle) - Math.cos(intended)) > 1e-9 ||
+            Math.abs(distance - 137 * (total / dayCounts[day]) / maximum) > 1e-9) throw Error("Clock state " + key + "/" + index);
+        verified++;
+      }
+    }
+    if (range.getAttribute("aria-valuetext") !== "24시이후") throw Error("Clock late aggregate label");
+    play.click();
+    await new Promise((resolve) => setTimeout(resolve, 1020));
+    play.click();
+    if (range.value !== "1" || range.getAttribute("aria-valuetext") !== "06시이전" ||
+        play.getAttribute("aria-pressed") !== "false") throw Error("Clock playback and early aggregate label");
+    clock.querySelectorAll(".clock-hits line")[3].dispatchEvent(new MouseEvent("click"));
+    if (range.value !== "4") throw Error("Clock bar selection");
+    return verified;
+  }, cityTotals);
+  assert.equal(city, 540);
+  console.log("PASS: clock 540 time/filter states from the station cube, peak, fixed scale, selection and playback");
   if (withMap) {
     const mapStates = await evaluate(async () => {
       const read = (name) => fetch("/__pulse_local__/" + name + ".json").then((response) => response.json());

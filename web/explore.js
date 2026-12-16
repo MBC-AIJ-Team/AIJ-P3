@@ -7,6 +7,10 @@ import { calendar, concentration, distribution, monthly } from "./explore-calend
 
 const panels = {
   heatmap, ranking, profile, directions, calendar, monthly, distribution, concentration,
+  "city-clock": async (panel, summary) => {
+    const [{ cityClock }, rows] = await Promise.all([import("./explore-clock.js"), load("line_hourly")]);
+    cityClock(panel, summary, rows);
+  },
   "pulse-map": async (panel, summary) => (await import("./explore-map.js")).pulseMap(panel, summary),
 };
 const subscriptions = new Set();

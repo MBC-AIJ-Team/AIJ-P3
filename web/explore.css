@@ -136,6 +136,26 @@
 .map-river { fill: #344b59; stroke: #547080; stroke-width: .5; }
 .map-bubbles circle { fill: #e84135; fill-opacity: .57; stroke: #ff786d; stroke-width: .4; cursor: pointer; }
 .map-bubbles .is-selected { stroke: #fff; stroke-width: 2; }
+.clock-layout {
+  display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(12px, 3vw, 50px);
+  align-items: center;
+}
+.city-clock-view { display: block; width: 100%; max-width: 580px; margin: 0 auto; height: auto; }
+.clock-guides { fill: none; stroke: var(--rule); }
+.clock-labels { fill: var(--muted); font-size: 16px; font-variant-numeric: tabular-nums; }
+.clock-bars line {
+  stroke: #87817f; stroke-width: 12; stroke-dasharray: 1;
+  animation: clock-grow .42s ease-out var(--clock-delay) both;
+}
+.clock-bars .is-selected { stroke: var(--ink); }
+.clock-bars .is-peak { stroke: var(--accent); }
+.clock-cursor { fill: none; stroke: var(--ink); stroke-width: 1.8; }
+.clock-peak-marker { fill: var(--accent); }
+.clock-hits line { stroke: transparent; stroke-width: 22; cursor: pointer; }
+.clock-metrics { grid-template-columns: 1fr; }
+.clock-metrics dd { font-size: clamp(1.4rem, 3vw, 2.45rem); }
+@keyframes clock-grow { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (max-width: 690px) { .clock-layout { grid-template-columns: 1fr; } }
 #race-play { background: var(--accent); color: #101010; border-color: transparent; font-weight: 850; min-width: 90px; }
 .race-axis { padding-block: 4px; }
 .race-axis strong { color: var(--ink); }
