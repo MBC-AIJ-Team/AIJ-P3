@@ -5,7 +5,10 @@ import {
 import { directions, heatmap, profile, ranking } from "./explore-rhythm.js";
 import { calendar, concentration, distribution, monthly } from "./explore-calendar.js";
 
-const panels = { heatmap, ranking, profile, directions, calendar, monthly, distribution, concentration };
+const panels = {
+  heatmap, ranking, profile, directions, calendar, monthly, distribution, concentration,
+  "pulse-map": async (panel, summary) => (await import("./explore-map.js")).pulseMap(panel, summary),
+};
 const subscriptions = new Set();
 const selectedStation = {
   current: null,
@@ -99,7 +102,8 @@ async function mount(panel) {
     panel.setAttribute("aria-busy", "false");
     panel.dataset.ready = "true";
     panel.closest("section").classList.add("reveal-in");
-  } catch {
+  } catch (error) {
+    console.warn("Explorer panel: " + name, error.message);
     errorMessage(panel, () => mount(panel));
   }
 }

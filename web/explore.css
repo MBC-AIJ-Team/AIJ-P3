@@ -124,6 +124,18 @@
 .rank-controls .ex-field { flex: 1 1 170px; }
 .rank-controls .ex-speed { flex: 0 1 auto; }
 .rank-controls input { accent-color: var(--accent); width: 100%; min-height: 44px; margin: 0; touch-action: pan-y; cursor: pointer; }
+.timeline-field input {
+  accent-color: var(--accent); width: 100%; min-height: 44px; margin: 0; touch-action: pan-y; cursor: pointer;
+}
+.timeline-total { margin: 8px 0 13px; color: var(--muted); }
+.timeline-total strong { color: var(--ink); font-size: clamp(1.6rem, 3vw, 2.7rem); }
+.pulse-map-view {
+  display: block; width: 100%; height: auto; background: #151515; border: 1px solid var(--rule);
+}
+.map-boundaries { fill: #1b1b1b; stroke: #505050; stroke-width: .65; }
+.map-river { fill: #344b59; stroke: #547080; stroke-width: .5; }
+.map-bubbles circle { fill: #e84135; fill-opacity: .57; stroke: #ff786d; stroke-width: .4; cursor: pointer; }
+.map-bubbles .is-selected { stroke: #fff; stroke-width: 2; }
 #race-play { background: var(--accent); color: #101010; border-color: transparent; font-weight: 850; min-width: 90px; }
 .race-axis { padding-block: 4px; }
 .race-axis strong { color: var(--ink); }

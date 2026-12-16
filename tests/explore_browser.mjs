@@ -7,9 +7,11 @@ import os from "node:os";
 import path from "node:path";
 import { setTimeout as pause } from "node:timers/promises";
 
-const root = "http://127.0.0.1:8002/";
+const root = process.env.PULSE_TEST_URL || "http://127.0.0.1:8002/";
 const output = "outputs/pulse-v2/preview";
 const sectionIds = ["heatmap", "ranking", "profile", "directions", "calendar", "monthly", "distribution", "concentration"];
+const withMap = process.env.PULSE_TEST_MAP === "1";
+if (withMap) sectionIds.splice(2, 0, "pulse-map");
 const browserPath = process.env.PULSE_CHROME || "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const browserProfile = await fs.mkdtemp(path.join(os.tmpdir(), "pulse-explore-"));
 await fs.mkdir(output, { recursive: true });
@@ -81,6 +83,9 @@ try {
       pending.delete(msg.id);
     }
     if (msg.method === "Runtime.exceptionThrown") failures.push(msg.params.exceptionDetails);
+    if (msg.method === "Runtime.consoleAPICalled" && msg.params.type === "warning") {
+      console.log("Browser warning:", ...msg.params.args.map((arg) => arg.value));
+    }
     if (msg.method === "Runtime.consoleAPICalled" && msg.params.type === "error") failures.push(msg.params);
     if (msg.method === "Network.responseReceived" && msg.params.response.status >= 400 &&
         !(expectedFailure && msg.params.response.url.endsWith("/line_hourly.json"))) failures.push(msg.params.response);
@@ -94,6 +99,8 @@ try {
   const initial = await evaluate(() => performance.getEntriesByType("resource").map((r) => r.name)
     .filter((url) => url.includes("/data/explorer/")).map((url) => url.split("/").at(-1)).sort());
   assert.deepEqual(initial, ["explorer_summary.json", "line_hourly.json"]);
+  assert.ok(await evaluate(() => performance.getEntriesByType("resource").every(({ name }) =>
+    !name.includes("/__pulse_local__/") && !name.endsWith("/explore-map.js"))), "map stays lazy");
   for (const name of await fs.readdir("web/data/explorer")) {
     const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
     const analysis = sha(await fs.readFile("data/analysis/pulse-v2/json/" + name));
@@ -116,6 +123,70 @@ try {
       document.querySelector('.chapter-nav a[aria-current="location"]')?.hash === "#" + name, id), "chapter " + id);
   }
   console.log("PASS: three data breaks and four chapter links with current location");
+  if (withMap) {
+    const mapStates = await evaluate(async () => {
+      const read = (name) => fetch("/__pulse_local__/" + name + ".json").then((response) => response.json());
+      const [geometry, cube] = await Promise.all([read("geometry"), read("station_cube")]);
+      const map = document.querySelector("#pulse-map");
+      const [day, line, direction, station] = map.querySelectorAll("select");
+      const range = map.querySelector("input");
+      const select = (field, value, type = "change") => {
+        field.value = value;
+        field.dispatchEvent(new Event(type, { bubbles: true }));
+      };
+      const rows = cube.rows.map((row) => Object.fromEntries(cube.columns.map((column, i) => [column, row[i]])));
+      const marks = [...map.querySelectorAll("circle")];
+      if (geometry.points.length !== 273 || marks.length !== 273 ||
+          map.querySelectorAll(".map-boundaries path").length !== 55 || map.querySelectorAll(".map-river path").length !== 1 ||
+          line.options.length !== 9 || station.options.length !== 273 || range.max !== "20") {
+        throw Error("Map coverage and controls");
+      }
+      let checked = 0;
+      let scale;
+      for (const [scope, days] of [["전체", 365], ["평일", 261], ["주말", 104]]) {
+        select(day, scope);
+        for (const kind of ["승하차 합계", "승차", "하차"]) {
+          select(direction, kind);
+          for (const [route, time] of [["전체", 1], ["전체", 4], ["2호선", 14], ["8호선", 20]]) {
+            select(line, route);
+            select(range, time, "input");
+            const expected = new Map();
+            for (const cell of rows) {
+              if (cell.slot_order !== time || (scope !== "전체" && cell.day_type !== scope) ||
+                  (route !== "전체" && cell.line !== route) || (kind !== "승하차 합계" && cell.direction !== kind)) continue;
+              const key = cell.line + "/" + cell.station_code;
+              expected.set(key, (expected.get(key) || 0) + cell.group_total);
+            }
+            if (Number(map.querySelector(".timeline-total").dataset.count) !==
+                [...expected.values()].reduce((sum, count) => sum + count, 0) ||
+                Number(map.querySelector(".ex-detail").dataset.count) !== expected.get(station.value)) {
+              throw Error("Map aggregate or station detail");
+            }
+            for (const mark of marks) {
+              const count = expected.get(mark.dataset.station);
+              if ((mark.style.display !== "none") !== (count !== undefined)) throw Error("Map line filter");
+              if (!count) continue;
+              const ratio = Number(mark.getAttribute("r")) ** 2 / (count / days);
+              scale ??= ratio;
+              if (Math.abs(ratio - scale) > 1e-12) throw Error("Map area scale");
+            }
+            checked++;
+          }
+        }
+      }
+      const last = marks.findLast((mark) => mark.style.display !== "none");
+      last.dispatchEvent(new MouseEvent("click"));
+      if (station.value !== last.dataset.station) throw Error("Map click selection");
+      const play = map.querySelector("button");
+      play.click();
+      await new Promise((resolve) => setTimeout(resolve, 1150));
+      play.click();
+      if (range.value !== "1" || play.getAttribute("aria-pressed") !== "false") throw Error("Map playback");
+      return checked;
+    });
+    assert.equal(mapStates, 36);
+    console.log("PASS: map routes, directions, exact station counts, common bubble area and playback (36 states)");
+  }
   const explorerChecks = await evaluate(async () => {
     const read = async (name) => {
       const { columns, rows } = await (await fetch("./data/explorer/" + name + ".json")).json();
@@ -266,6 +337,7 @@ try {
   await until(() => evaluate(() => document.querySelector(".heat-grid button[aria-pressed=true]").dataset.slot === "3"), "touch cell");
   console.log("PASS: five viewport widths, keyboard, emulated touch and reduced motion");
 
+  if (process.env.PULSE_SKIP_CAPTURES !== "1") {
   await viewport(1920, 1080);
   await cdp("Page.navigate", { url: root + "explore.html" });
   await until(() => evaluate(() => Boolean(document.querySelector(".explore-annual"))), "capture hero");
@@ -286,7 +358,8 @@ try {
   await evaluate(() => window.scrollTo(0, 0));
   await pause(250);
   await screenshot("EXPLORE_MOBILE_390", await fullSize());
-  console.log("PASS: ten PNG captures");
+  console.log("PASS: PNG captures");
+  }
 
   await viewport(1366, 768);
   await cdp("Page.navigate", { url: root + "index.html" });
@@ -314,8 +387,12 @@ try {
     const video = document.querySelector("video");
     const response = await fetch(pdf[0].href, { method: "HEAD" });
     const partial = await fetch(video.currentSrc, { headers: { Range: "bytes=0-63" } });
+    video.scrollIntoView({ block: "center" });
     await video.play();
-    await new Promise((resolve) => setTimeout(resolve, 350));
+    const deadline = performance.now() + 5000;
+    while (video.currentTime === 0 && performance.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 75));
+    }
     const played = video.currentTime > 0 && !video.paused;
     video.pause();
     video.currentTime = 29;

@@ -5,11 +5,29 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import re
+from urllib.parse import urlsplit
+
+from pulse_map_preview import CUBE_URL, GEOMETRY_URL, prepare_preview
 
 
 class StaticHandler(SimpleHTTPRequestHandler):
+    def __init__(self, *args, pulse_map, **kwargs):
+        self.pulse_map = pulse_map
+        super().__init__(*args, **kwargs)
+
     def send_head(self):
         self.remaining = None
+        request_path = urlsplit(self.path).path
+        if request_path in (GEOMETRY_URL, CUBE_URL):
+            from io import BytesIO
+
+            content = self.pulse_map.get(request_path, b"null")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(content)))
+            self.end_headers()
+            return BytesIO(content)
         requested = self.headers.get("Range")
         path = Path(self.translate_path(self.path))
         if requested is None or path.suffix.lower() != ".mp4" or not path.is_file():
@@ -64,14 +82,21 @@ class StaticHandler(SimpleHTTPRequestHandler):
 
 
 def main():
+    root = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8000)
-    parser.add_argument("--directory", type=Path, default=Path(__file__).resolve().parents[1] / "web")
+    parser.add_argument("--directory", type=Path, default=root / "web")
+    parser.add_argument("--pulse-map", type=Path, metavar="PROTOTYPE_DIRECTORY",
+                        help="enable approved local spatial preview from the v1.2 ZIP and v1.3 HTML")
     args = parser.parse_args()
     directory = args.directory.resolve()
     if not directory.is_dir():
         parser.error(f"Directory does not exist: {directory}")
-    handler = partial(StaticHandler, directory=directory)
+    try:
+        pulse_map = prepare_preview(args.pulse_map, root / "data/analysis/pulse-v2/json") if args.pulse_map else {}
+    except (OSError, ValueError, KeyError) as error:
+        parser.error(str(error))
+    handler = partial(StaticHandler, directory=directory, pulse_map=pulse_map)
     with ThreadingHTTPServer(("127.0.0.1", args.port), handler) as server:
         print(f"PULSE preview: http://127.0.0.1:{server.server_port}/", flush=True)
         try:
