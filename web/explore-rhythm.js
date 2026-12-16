@@ -1,6 +1,6 @@
 import {
-  arrowGrid, button, controls, decimal, detail, element, hit, lines, load, mark, mix, number, options,
-  percent, readout, reducedMotion, scopeNote, scopes, select, shortSlot, slot, source, stationKey, stationLabel,
+  arrowGrid, button, controls, decimal, detail, element, evidence, hit, lines, load, mark, metrics, mix, number, options,
+  percent, readout, reducedMotion, scopeNote, scopes, select, shortSlot, slot, stationKey, stationLabel,
   tableDisclosure, toggles,
 } from "./explore-ui.js";
 
@@ -12,21 +12,24 @@ export async function heatmap(panel, summary) {
     [key, Math.max(...rows.map(value))]));
   let day = scopes[0];
   let unit = "mean";
-  let selection = { line: lineNames[0], slot_order: 1 };
+  let selection = rows.filter((row) => row.day_type === day)
+    .reduce((best, row) => row.daily_mean > best.daily_mean ? row : best);
   const grid = element("div", { class: "heat-grid", "aria-label": "호선별 시간대 히트맵" });
   const scroll = element("div", { class: "chart-scroll", tabindex: "0", "aria-label": "시간대 차트 가로 스크롤" }, grid);
   const legend = element("div", { class: "ex-legend" });
   const result = detail();
   arrowGrid(grid, summary.time_slots.length);
   const format = (value) => unit === "mean" ? decimal(value, 1) + "건" : percent(value);
+  const color = (value) => mix(Math.sqrt(value / limits[unit]), 1, [246, 75, 60]);
 
   function render() {
     const visible = rows.filter((row) => row.day_type === day);
     const measure = measures[unit];
+    const visibleMaximum = Math.max(...visible.map(measure));
     legend.replaceChildren(unit === "mean" ? "일평균 승하차" : "호선 내부 비중",
       ...[0, .25, .5, .75, 1].map((fraction) => element("span", {},
-        element("i", { style: "background:" + mix(limits[unit] * fraction, limits[unit]) }),
-        format(limits[unit] * fraction))));
+        element("i", { style: "background:" + color(limits[unit] * fraction) }),
+        format(limits[unit] * fraction))), element("span", { class: "heat-peak-key" }, "◆ 표시 범위 최고값"));
     const nodes = [element("span", { class: "heat-head" }, "호선")];
     for (const time of summary.time_slots) {
       nodes.push(element("span", { class: "heat-head", title: time.slot }, shortSlot(time.slot)));
@@ -41,12 +44,17 @@ export async function heatmap(panel, summary) {
         const choose = (event) => {
           selection = row;
           mark(grid, event.currentTarget);
-          readout(result, title, day + " " + format(value) + " · " + number(row.denominator_days) + "일 합계 중 이 구간 "
-            + number(row.group_total) + "건 · 호선 전체 " + number(row.line_scope_total) + "건 · 집중 시간대 "
-            + slot(summary, peak.slot_order) + " (" + format(measure(peak)) + ")", summary, [row.evidence_id, peak.evidence_id]);
+          readout(result, title, element("div", { class: "heat-readout" },
+            element("b", { class: "feature-number" }, format(value)),
+            element("p", {}, day + " " + (unit === "mean" ? "일평균 승하차" : "호선 내부 비중") + " · " +
+              number(row.denominator_days) + "일 기준"),
+            element("p", {}, "이 구간 합계 " + number(row.group_total) + "건 · 호선 전체 " + number(row.line_scope_total) +
+              "건 · 집중 시간대 " + slot(summary, peak.slot_order) + " (" + format(measure(peak)) + ")")),
+          summary, [row.evidence_id, peak.evidence_id]);
         };
         const cell = hit(title + " " + format(value), choose);
-        cell.style.setProperty("--cell", mix(value, limits[unit]));
+        cell.style.setProperty("--cell", color(value));
+        if (value === visibleMaximum) cell.classList.add("is-heat-peak");
         cell.dataset.slot = row.slot_order;
         cell.dataset.line = line;
         nodes.push(cell);
@@ -65,7 +73,7 @@ export async function heatmap(panel, summary) {
 }
 
 export async function ranking(panel, summary) {
-  const [rows, catalog] = await Promise.all([load("station_ranking"), load("stations")]);
+  const [rows, catalog, lineHourly] = await Promise.all([load("station_ranking"), load("stations"), load("line_hourly")]);
   const stations = new Map(catalog.map((row) => [stationKey(row), row]));
   const maximum = Math.max(...rows.map((row) => row.daily_mean));
   const groups = new Map();
@@ -75,11 +83,16 @@ export async function ranking(panel, summary) {
     groups.get(key).push(row);
   }
   const length = summary.time_slots.length;
+  const hourlyTotals = new Map();
+  for (const row of lineHourly.filter((entry) => entry.day_type === "전체")) {
+    hourlyTotals.set(row.slot_order, (hourlyTotals.get(row.slot_order) ?? 0) + row.group_total);
+  }
   let day = scopes[0];
-  let time = 1;
+  let time = [...hourlyTotals].reduce((best, row) => row[1] > best[1] ? row : best)[0];
+  let axisMode = "fixed";
   let timer;
-  const label = element("output", { for: "race-slot", role: "status" });
-  const timeInput = element("input", { type: "range", min: 1, max: length, value: 1, id: "race-slot" });
+  const label = element("output", { for: "race-slot", role: "status", class: "race-time" });
+  const timeInput = element("input", { type: "range", min: 1, max: length, value: time, id: "race-slot", "aria-label": "순위 시간 구간" });
   const speed = select("재생 속도", [["1400", "느리게"], ["900", "보통"], ["550", "빠르게"]],
     () => { if (timer) { stop(); start(); } }, "900");
   speed.field.classList.add("ex-speed");
@@ -88,11 +101,18 @@ export async function ranking(panel, summary) {
   const note = element("p", { class: "ex-note" });
   const evidence = detail();
   const play = button("재생", () => timer ? stop() : start(), { "aria-pressed": "false", id: "race-play" });
+  const axis = element("div", { class: "ex-axis race-axis" });
 
   function render() {
     const current = groups.get(day + "/" + time);
     const old = new Map([...list.children].map((node) => [node, node.getBoundingClientRect().top]));
-    label.textContent = day + " · " + slot(summary, time);
+    const limit = axisMode === "fixed" ? maximum : current[0].daily_mean;
+    axis.dataset.mode = axisMode;
+    axis.replaceChildren(element("span", {}, "0건"),
+      element("strong", {}, axisMode === "fixed" ? "전체 고정 축" : "선택 구간 축"),
+      element("span", {}, decimal(limit, 1) + "건"));
+    label.replaceChildren(element("strong", {}, shortSlot(slot(summary, time))),
+      element("span", {}, day + " · 일평균 승하차"));
     timeInput.value = time;
     timeInput.setAttribute("aria-valuetext", slot(summary, time));
     const nodes = current.map((row) => {
@@ -109,7 +129,8 @@ export async function ranking(panel, summary) {
       const item = elements.get(key);
       item.rank.textContent = row.rank + "위";
       item.count.textContent = decimal(row.daily_mean, 1);
-      item.fill.style.width = (100 * row.daily_mean / maximum) + "%";
+      item.fill.style.width = (100 * row.daily_mean / limit) + "%";
+      item.node.classList.toggle("is-leader", row.rank === 1);
       item.node.dataset.evidence = row.evidence_id;
       item.node.title = stationLabel(stations.get(key)) + " · 일평균 " + decimal(row.daily_mean, 1) + "건 · " + row.evidence_id;
       return item.node;
@@ -117,10 +138,14 @@ export async function ranking(panel, summary) {
     list.replaceChildren(...nodes);
     if (!reducedMotion.matches) {
       for (const node of nodes) {
-        if (!old.has(node)) continue;
+        node.getAnimations().forEach((animation) => animation.cancel());
+        if (!old.has(node)) {
+          node.animate([{ opacity: .65 }, { opacity: 1 }], { duration: 190 });
+          continue;
+        }
         const delta = old.get(node) - node.getBoundingClientRect().top;
         if (delta) node.animate([{ transform: "translateY(" + delta + "px)" }, { transform: "translateY(0)" }],
-          { duration: 230, easing: "ease-out" });
+          { duration: 300, easing: "cubic-bezier(.2,.7,.25,1)" });
       }
     }
     note.textContent = current[0].top10_boundary_tie ?
@@ -151,13 +176,13 @@ export async function ranking(panel, summary) {
   }
   timeInput.addEventListener("input", () => { stop(); time = Number(timeInput.value); render(); });
   document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
-  const axis = element("div", { class: "ex-axis" }, element("span", {}, "0건"), element("span", {}, "일평균 승하차"),
-    element("span", {}, decimal(maximum, 1) + "건"));
   const picker = controls(play, button("이전", () => { stop(); step(-1); }),
-    button("다음", () => { stop(); step(1); }), element("label", { class: "ex-field" }, label, timeInput), speed.field);
+    button("다음", () => { stop(); step(1); }), element("div", { class: "ex-field race-slider" }, timeInput), speed.field);
   picker.classList.add("rank-controls");
-  panel.replaceChildren(controls(toggles("요일 유형", options(scopes), (value) => { stop(); day = value; render(); })),
-    picker, axis, list, note, evidence, scopeNote(summary, "게이트 일평균 승하차 건수 · 모든 조합에 공통 막대 척도"));
+  panel.replaceChildren(controls(toggles("요일 유형", options(scopes), (value) => { stop(); day = value; render(); }),
+    toggles("막대 축 범위", [["fixed", "전체 고정 축"], ["slot", "선택 구간 축"]],
+      (value) => { axisMode = value; render(); })),
+    label, picker, axis, list, note, evidence, scopeNote(summary, "게이트 일평균 승하차 건수"));
   render();
 }
 
@@ -173,9 +198,11 @@ export async function profile(panel, summary, selection) {
     if (key) selection.set(catalog.find((row) => stationKey(row) === key));
   });
   picker.input.id = "profile-station";
+  const spotlight = element("div", { class: "station-spotlight" });
   const plot = element("div", { class: "profile-plot" });
   const result = detail();
-  const legend = element("p", { class: "ex-legend" }, "붉은 실선 전체 · 밝은 파선 평일 · 회색 점선 주말");
+  const legend = element("div", { class: "ex-legend line-legend" }, ...scopes.map((scope, index) =>
+    element("span", {}, element("i", { class: ["line-solid", "line-dash", "line-dot"][index], "aria-hidden": "true" }), scope)));
   let day = scopes[0];
   const timeline = select("시간대 수치 확인", summary.time_slots.map((time) => [time.slot_order, time.slot]), show);
   const chartData = element("div");
@@ -202,10 +229,15 @@ export async function profile(panel, summary, selection) {
     const current = values.filter((row) => row.day_type === day);
     const peak = current.reduce((best, row) => row.daily_mean > best.daily_mean ? row : best);
     const selected = current.find((row) => row.slot_order === Number(timeline.input.value));
-    readout(result, stationLabel(selection.current), "연간 " + number(overall.group_total) + "건 · 일평균 "
-      + decimal(overall.daily_mean, 1) + "건 · " + day + " 최대 " + slot(summary, peak.slot_order) + " "
-      + decimal(peak.daily_mean, 1) + "건 · 선택한 " + slot(summary, selected.slot_order) + " "
-      + decimal(selected.daily_mean, 1) + "건", summary, [overall.evidence_id, peak.evidence_id, selected.evidence_id]);
+    const station = selection.current;
+    spotlight.replaceChildren(element("p", { class: "station-code" }, station.line + " / 역번호 " + station.station_code),
+      element("h3", {}, station.station_name), metrics([
+        ["연간 승하차 건수", number(overall.group_total) + "건"],
+        ["전체 일평균 승하차", decimal(overall.daily_mean, 1) + "건"],
+        [day + " 최고 이용 시간대", slot(summary, peak.slot_order)],
+      ]));
+    readout(result, day + " · " + slot(summary, selected.slot_order), "선택 구간 " + decimal(selected.daily_mean, 1) +
+      "건 · 최고 구간 " + decimal(peak.daily_mean, 1) + "건", summary, [overall.evidence_id, peak.evidence_id, selected.evidence_id]);
     const colors = ["#e84135", "#f5f5f5", "#a69e9c"];
     const dashes = ["", "9 5", "2 5"];
     plot.replaceChildren(lines(summary, scopes.map((scope, i) => ({
@@ -213,15 +245,15 @@ export async function profile(panel, summary, selection) {
     })), Math.ceil(Math.max(...values.map((row) => row.daily_mean)) / 1000) * 1000));
     const average = scopes.map((scope) => scope + " " + decimal(scope === "전체" ? overall.daily_mean :
       scopesForStation.find((row) => row.day_type === scope).daily_mean, 1) + "건");
-    chartData.replaceChildren(element("p", { class: "ex-reading", "data-profile-key": key }, average.join(" · "), " · ",
-      source(summary, [overall.evidence_id, ...scopesForStation.map((row) => row.evidence_id)])),
+    chartData.replaceChildren(element("p", { class: "ex-reading", "data-profile-key": key }, average.join(" · ")),
+      evidence(summary, [overall.evidence_id, ...scopesForStation.map((row) => row.evidence_id)]),
       tableDisclosure(["시간대", ...scopes, "근거"], summary.time_slots.map((item) => {
         const atTime = scopes.map((scope) => values.find((row) => row.day_type === scope && row.slot_order === item.slot_order));
         return [item.slot, ...atTime.map((row) => decimal(row.daily_mean, 1)), atTime.map((row) => row.evidence_id).join(" / ")];
       })));
   }
   search.addEventListener("input", rebuild);
-  panel.replaceChildren(controls(searchLabel, filter.field, picker.field), matchCount,
+  panel.replaceChildren(controls(searchLabel, filter.field, picker.field), matchCount, spotlight,
     controls(selectedScope, timeline.field), legend, plot, result, chartData,
     scopeNote(summary, "게이트 일평균 승하차 건수 · 세 요일 유형의 Y축 공유"));
   selection.subscribe(() => { rebuild(); show(); });
@@ -242,7 +274,7 @@ export async function directions(panel, summary, selection) {
     update();
   });
   const status = element("div");
-  const axis = element("div", { class: "ex-axis" });
+  const axis = element("div", { class: "ex-axis mirror-axis" });
   const data = element("div");
   panel.replaceChildren(controls(scope), status, chart, result, data,
     scopeNote(summary, "게이트 일평균 승차 건수 · 게이트 일평균 하차 건수 · 공통 척도"));
@@ -283,8 +315,8 @@ export async function directions(panel, summary, selection) {
     const annual = Object.fromEntries(["승차", "하차"].map((kind) => [kind, local ?
       totals.find((row) => row.direction === kind).group_total :
       summary.direction_totals[kind]]));
-    axis.replaceChildren(element("span", {}, "승차 " + number(Math.round(max)) + "건"), element("span", {}, "0건"),
-      element("span", {}, "하차 " + number(Math.round(max)) + "건"));
+    axis.replaceChildren(element("strong", {}, "승차 ← " + number(Math.round(max)) + "건"), element("span", {}, "0건"),
+      element("strong", {}, number(Math.round(max)) + "건 → 하차"));
     const records = summary.time_slots.map((time) => {
       const [enter, exit] = ["승차", "하차"].map((kind) => values.find((row) =>
         row.slot_order === time.slot_order && row.direction === kind));

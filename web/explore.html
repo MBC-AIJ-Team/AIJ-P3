@@ -23,6 +23,14 @@
       <a href="./explore.html" aria-current="page">EXPLORE</a>
     </nav>
   </header>
+  <nav class="chapter-nav" aria-label="챕터 이동">
+    <div class="wrap chapter-nav-links">
+      <a href="#time" lang="en">TIME<span>.</span></a>
+      <a href="#place" lang="en">PLACE<span>.</span></a>
+      <a href="#days" lang="en">DAYS<span>.</span></a>
+      <a href="#balance" lang="en">BALANCE<span>.</span></a>
+    </div>
+  </nav>
   <main id="main">
     <section class="explore-hero wrap" aria-labelledby="explore-title">
       <p class="explore-label"><span class="scope-dot"></span> SEOUL SUBWAY <span class="muted">/</span> 2025</p>
@@ -41,6 +49,8 @@
       </nav>
       <noscript><p>시각화와 데이터 탐색에는 JavaScript가 필요합니다.</p></noscript>
     </section>
+    <div class="explore-chapter" id="time">
+    <header class="chapter-heading wrap"><p lang="en">TIME<span>.</span></p><span>시간에 따라 달라지는 이용량</span></header>
     <section id="heatmap" class="explore-section wrap" aria-labelledby="heatmap-title">
       <p class="explore-label" lang="en">HEATMAP</p>
       <h2 id="heatmap-title">호선마다 다른 하루</h2>
@@ -53,6 +63,9 @@
       <p class="explore-deck">시간대를 직접 옮기거나 재생해 상위 역을 비교하세요. 전환 애니메이션 사이의 값은 관측값으로 표시하지 않습니다.</p>
       <div class="explore-content" data-panel="ranking"></div>
     </section>
+    </div>
+    <div class="explore-chapter" id="place">
+    <header class="chapter-heading wrap"><p lang="en">PLACE<span>.</span></p><span>역마다 다른 승차와 하차</span></header>
     <section id="profile" class="explore-section wrap" aria-labelledby="profile-title">
       <p class="explore-label" lang="en">STATION PROFILE</p>
       <h2 id="profile-title">한 역의 세 가지 리듬</h2>
@@ -65,30 +78,58 @@
       <p class="explore-deck">시간대별 승차·하차를 같은 척도에서 비교하세요. 집계에는 승객의 이동 경로나 목적지가 포함되지 않습니다.</p>
       <div class="explore-content" data-panel="directions"></div>
     </section>
+    <aside id="break-weekday" class="data-break" aria-labelledby="break-weekday-title">
+      <div class="wrap">
+        <p class="explore-label" lang="en">DATA BREAK</p>
+        <h2 id="break-weekday-title">금요일과 일요일</h2>
+        <div data-break="weekday"></div>
+      </div>
+    </aside>
+    </div>
+    <div class="explore-chapter" id="days">
+    <header class="chapter-heading wrap"><p lang="en">DAYS<span>.</span></p><span>달력에 기록된 하루의 차이</span></header>
     <section id="calendar" class="explore-section wrap" aria-labelledby="calendar-title">
       <p class="explore-label" lang="en">CALENDAR</p>
       <h2 id="calendar-title">하루씩 펼쳐 본 2025년</h2>
       <p class="explore-deck">날짜를 선택해 승하차 건수와 해당 날짜를 제외한 동일 요일 중앙값을 비교하세요.</p>
       <div class="explore-content" data-panel="calendar"></div>
     </section>
+    <aside id="break-calendar" class="data-break data-break-red" aria-labelledby="break-calendar-title">
+      <div class="wrap">
+        <p class="explore-label" lang="en">DATA BREAK</p>
+        <h2 id="break-calendar-title">평소와 달랐던 하루</h2>
+        <div data-break="calendar"></div>
+      </div>
+    </aside>
     <section id="monthly" class="explore-section wrap" aria-labelledby="monthly-title">
       <p class="explore-label" lang="en">MONTHLY RHYTHM</p>
       <h2 id="monthly-title">한 해를 움직인 월과 요일</h2>
       <p class="explore-deck">일평균은 실제 관측 일수로 나눕니다. 월별 합계와 일평균을 전환해 보세요.</p>
       <div class="explore-content" data-panel="monthly"></div>
     </section>
+    </div>
+    <div class="explore-chapter" id="balance">
+    <header class="chapter-heading wrap"><p lang="en">BALANCE<span>.</span></p><span>이용량의 분포와 집중</span></header>
     <section id="distribution" class="explore-section wrap" aria-labelledby="distribution-title">
       <p class="explore-label" lang="en">DISTRIBUTION</p>
       <h2 id="distribution-title">역의 규모는 얼마나 다른가</h2>
       <p class="explore-deck">호선·역번호 조합을 일평균 승하차 건수에 따라 나누었습니다.</p>
       <div class="explore-content" data-panel="distribution"></div>
     </section>
+    <aside id="break-concentration" class="data-break" aria-labelledby="break-concentration-title">
+      <div class="wrap">
+        <p class="explore-label" lang="en">DATA BREAK</p>
+        <h2 id="break-concentration-title">일부 역에 집중된 이용량</h2>
+        <div data-break="concentration"></div>
+      </div>
+    </aside>
     <section id="concentration" class="explore-section wrap" aria-labelledby="concentration-title">
       <p class="explore-label" lang="en">CONCENTRATION</p>
       <h2 id="concentration-title">어디에 이용량이 모이는가</h2>
       <p class="explore-deck">각 사각형의 면적은 전체 연간 승하차 합계에서 해당 역 조합이 차지하는 비중입니다.</p>
       <div class="explore-content" data-panel="concentration"></div>
     </section>
+    </div>
     <footer id="source" class="explore-section explore-source wrap">
       <p class="explore-label" lang="en">SOURCE</p>
       <h2>데이터와 범위</h2>

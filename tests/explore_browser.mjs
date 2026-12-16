@@ -104,6 +104,18 @@ try {
   console.log("PASS: 13 HTTP JSON hashes and metadata-only first load");
 
   for (const id of sectionIds) await loadSection(id);
+  for (const [id, value] of [["weekday", "1.83배"], ["calendar", "−71.56%"], ["concentration", "13.74%"]]) {
+    await evaluate((name) => document.getElementById("break-" + name).scrollIntoView(), id);
+    await until(() => evaluate((name) => document.querySelector('[data-break="' + name + '"]').dataset.ready, id),
+      "data break " + id);
+    assert.equal(await evaluate((name) => document.querySelector("#break-" + name + " .break-value").textContent, id), value);
+  }
+  for (const id of ["time", "place", "days", "balance"]) {
+    await evaluate((name) => document.querySelector('.chapter-nav a[href="#' + name + '"]').click(), id);
+    await until(() => evaluate((name) => location.hash === "#" + name &&
+      document.querySelector('.chapter-nav a[aria-current="location"]')?.hash === "#" + name, id), "chapter " + id);
+  }
+  console.log("PASS: three data breaks and four chapter links with current location");
   const explorerChecks = await evaluate(async () => {
     const read = async (name) => {
       const { columns, rows } = await (await fetch("./data/explorer/" + name + ".json")).json();

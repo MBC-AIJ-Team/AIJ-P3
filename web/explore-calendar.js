@@ -1,6 +1,6 @@
 import {
-  arrowGrid, controls, decimal, detail, element, hit, load, mark, mix, number, percent, readout, scopeNote,
-  select, signed, source, stationKey, stationLabel, svgElement, tableDisclosure, tenThousands, toggles,
+  arrowGrid, button, controls, decimal, detail, element, evidence, hit, load, mark, metrics, mix, number, percent, readout,
+  scopeNote, select, signed, stationKey, stationLabel, svgElement, tableDisclosure, tenThousands, toggles,
 } from "./explore-ui.js";
 
 export async function calendar(panel, summary) {
@@ -29,8 +29,8 @@ export async function calendar(panel, summary) {
     const isTotal = unit === "total";
     const swatches = isTotal ? [[0, "0건"], [maxDaily / 2, number(Math.round(maxDaily / 2)) + "건"],
       [maxDaily, number(maxDaily) + "건"]] : [[-maxDeviation, signed(-maxDeviation)], [0, "0%"], [maxDeviation, signed(maxDeviation)]];
-    const color = (value) => isTotal ? mix(value, maxDaily) : mix(Math.abs(value), maxDeviation,
-      value < 0 ? [119, 115, 114] : [232, 65, 53]);
+    const color = (value) => isTotal ? mix((value / maxDaily) ** 1.6, 1, [224, 61, 47]) :
+      mix(Math.sqrt(Math.abs(value) / maxDeviation), 1, value < 0 ? [121, 113, 109] : [235, 70, 56]);
     scale.replaceChildren(isTotal ? "일별 승하차 건수" : "동일 요일 기준 편차율", ...swatches.map(([value, label]) =>
       element("span", {}, element("i", { style: "background:" + color(value) }), label)));
     const sections = [];
@@ -55,6 +55,11 @@ export async function calendar(panel, summary) {
         cell.dataset.date = row.date;
         cell.tabIndex = -1;
         cell.textContent = String(Number(row.date.slice(-2)));
+        if (!isTotal && val) cell.append(element("span", { "aria-hidden": "true", class: "cal-sign" }, val < 0 ? "−" : "+"));
+        if (row === high || row === low) {
+          cell.classList.add(row === high ? "cal-max" : "cal-min");
+          cell.setAttribute("aria-label", cell.getAttribute("aria-label") + (row === high ? " · 편차 최고" : " · 편차 최저"));
+        }
         cell.style.setProperty("--cell", color(val));
         cell.addEventListener("focus", choose);
         monthGrid.append(cell);
@@ -68,20 +73,26 @@ export async function calendar(panel, summary) {
     selected.click();
   }
   arrowGrid(calendarGrid, weekdays.length);
-  const reading = element("p", { class: "ex-reading" },
-    "동일 요일 기준 편차는 " + low.date + "에 " + signed(low.deviation_percent) + "로 가장 낮았고, " +
-    high.date + "에 " + signed(high.deviation_percent) + "로 가장 높았습니다. ",
-    source(summary, [low.evidence_id, high.evidence_id]));
+  const extremeButton = (row, label) => {
+    const item = button("", () => {
+      calendarGrid.querySelector('[data-date="' + row.date + '"]').focus();
+    }, { class: "ex-button calendar-extreme" });
+    item.append(element("strong", {}, signed(row.deviation_percent).replace("-", "−")), label + " · " + row.date);
+    return item;
+  };
+  const reading = element("div", { class: "calendar-extremes" },
+    extremeButton(low, "편차 최저"), extremeButton(high, "편차 최고"));
   panel.replaceChildren(controls(toggles("표시 단위", [["total", "일별 총 건수"], ["delta", "동일 요일 대비 편차"]],
-    (value) => { unit = value; render(); })), scale, calendarGrid, result, reading,
+    (value) => { unit = value; render(); })), reading, evidence(summary, [low.evidence_id, high.evidence_id]),
+    scale, calendarGrid, result,
     scopeNote(summary, "일별 게이트 승하차 건수와 동일 요일 중앙값 대비 편차율"));
   render();
 }
 
-function columnChart(rows, label, value, format, onSelect, emphasis = false) {
+function columnChart(rows, label, value, format, onSelect, { emphasis = false, showCounts = false } = {}) {
   const max = Math.max(...rows.map(value));
   const min = Math.min(...rows.map(value));
-  const grid = element("div", { class: "column-chart" });
+  const grid = element("div", { class: "column-chart" + (showCounts ? " histogram-chart" : "") });
   for (const row of rows) {
     const current = value(row);
     const cell = hit(label(row) + " · " + format(current), () => { mark(grid, cell); onSelect(row); });
@@ -89,9 +100,11 @@ function columnChart(rows, label, value, format, onSelect, emphasis = false) {
     if (emphasis && current === max) cell.classList.add("is-highlight");
     if (emphasis && current === min) cell.classList.add("is-low");
     cell.append(element("i", { style: "height:" + 100 * current / max + "%", "aria-hidden": "true" }));
+    if (showCounts) cell.append(element("b", { class: "histogram-count", "aria-hidden": "true" }, number(current)));
     grid.append(element("div", { class: "column-item" }, cell, element("span", {}, label(row))));
   }
-  return element("div", {}, element("p", { class: "ex-note" }, "세로축 0 – " + format(max)), grid);
+  return element("div", { class: "column-plot" },
+    element("div", { class: "column-axis" }, format(max), element("span", {}, "0")), grid);
 }
 
 function extremes(rows) {
@@ -102,6 +115,7 @@ function extremes(rows) {
 export async function monthly(panel, summary) {
   const [months, days] = await Promise.all([load("monthly"), load("weekday")]);
   const graph = element("div");
+  const monthHighlights = element("div");
   const monthDetails = detail();
   const weekDetails = detail();
   const labelMonth = (row) => row.month + "월";
@@ -111,25 +125,32 @@ export async function monthly(panel, summary) {
   const describe = (target, label, row) => readout(target, label(row),
     "일평균 " + decimal(row.daily_mean, 1) + "건 · 총 " + number(row.group_total) + "건 · " + row.observed_days + "일",
     summary, [row.evidence_id]);
-  const stories = (high, low, label) => element("p", { class: "ex-reading" },
-    label(high) + " 일평균 " + tenThousands(high.daily_mean) + "으로 가장 높았고, " +
-    label(low) + " " + tenThousands(low.daily_mean) + "이 가장 낮았습니다. ", source(summary, [high.evidence_id, low.evidence_id]));
-
   function draw(unit) {
     const daily = unit === "mean";
+    const value = (row) => daily ? row.daily_mean : row.group_total;
+    const format = daily ? tenThousands : (count) => number(count) + "건";
+    const [high, low] = daily ? [highMonth, lowMonth] : [
+      months.reduce((best, row) => row.group_total > best.group_total ? row : best),
+      months.reduce((best, row) => row.group_total < best.group_total ? row : best),
+    ];
+    monthHighlights.replaceChildren(metrics([[labelMonth(high) + " · 최고", format(value(high))],
+      [labelMonth(low) + " · 최저", format(value(low))]]), evidence(summary, [high.evidence_id, low.evidence_id]));
     graph.dataset.unit = unit;
-    graph.replaceChildren(columnChart(months, labelMonth, (row) => daily ? row.daily_mean : row.group_total,
-      (value) => daily ? tenThousands(value) : number(value) + "건",
-      (row) => describe(monthDetails, labelMonth, row), true));
+    graph.replaceChildren(columnChart(months, labelMonth, value, format,
+      (row) => describe(monthDetails, labelMonth, row), { emphasis: true }));
   }
 
   panel.replaceChildren(controls(toggles("월별 표시 단위", [["mean", "일평균"], ["total", "월별 총량"]], draw)),
-    graph, monthDetails, stories(highMonth, lowMonth, labelMonth),
+    monthHighlights, graph, monthDetails,
     tableDisclosure(["월", "일평균 (건)", "월 합계 (건)", "관측일", "근거"], months.map((row) =>
       [labelMonth(row), decimal(row.daily_mean, 1), number(row.group_total), row.observed_days, row.evidence_id])),
     element("h3", { class: "ex-subheading" }, "월요일부터 일요일까지"),
-    columnChart(days, labelDay, (row) => row.daily_mean, tenThousands, (row) => describe(weekDetails, labelDay, row), true),
-    weekDetails, stories(highDay, lowDay, labelDay), scopeNote(summary, "게이트 승하차 건수 · 일평균 분모는 각 월과 요일의 관측일"));
+    metrics([[labelDay(highDay) + " · 최고 일평균", tenThousands(highDay.daily_mean)],
+      [labelDay(lowDay) + " · 최저 일평균", tenThousands(lowDay.daily_mean)]]),
+    evidence(summary, [highDay.evidence_id, lowDay.evidence_id]),
+    columnChart(days, labelDay, (row) => row.daily_mean, tenThousands, (row) => describe(weekDetails, labelDay, row),
+      { emphasis: true }),
+    weekDetails, scopeNote(summary, "게이트 승하차 건수 · 일평균 분모는 각 월과 요일의 관측일"));
   draw("mean");
   describe(monthDetails, labelMonth, highMonth);
   describe(weekDetails, labelDay, highDay);
@@ -147,10 +168,10 @@ export async function distribution(panel, summary) {
         " · 일평균 범위 " + decimal(records.at(-1).daily_mean, 1) + "–" + decimal(records[0].daily_mean, 1) + "건" : ""),
       summary, records.length ? [records[0].evidence_id, records.at(-1).evidence_id] : ["A09"]);
   };
-  panel.replaceChildren(element("p", { class: "ex-reading" },
-    "역 조합 " + number(rows.length) + "개 · 일평균 승하차 중앙값 " + decimal(median, 1) + "건 · ", source(summary, ["A09"])),
+  panel.replaceChildren(metrics([["일평균 승하차 중앙값", decimal(median, 1) + "건"],
+    ["호선·역번호 조합", number(rows.length) + "개"]]), evidence(summary, ["A09"]),
     columnChart(bins, (bin) => bin.start / 10000 + "–" + bin.end_exclusive / 10000 + "만",
-      (bin) => bin.station_count, (count) => count + "개", selectBin, true), result,
+      (bin) => bin.station_count, (count) => count + "개", selectBin, { emphasis: true, showCounts: true }), result,
     tableDisclosure(["이상 (건/일)", "미만 (건/일)", "역 조합 (개)"],
       bins.map((bin) => [number(bin.start), number(bin.end_exclusive), bin.station_count])),
     scopeNote(summary, "가로축은 일평균 게이트 승하차, 세로축은 호선·역번호 조합 개수"));
@@ -200,8 +221,10 @@ export async function concentration(panel, summary) {
     picker.input.value = key;
     tiles.get(key)?.classList.add("selected");
     const { row } = byKey.get(key);
-    readout(result, stationLabel(index.get(key)), row.rank + "위 · 연간 " + number(row.group_total) +
-      "건 · 전체의 " + percent(100 * row.group_total / row.annual_base_total), summary, [row.evidence_id]);
+    readout(result, stationLabel(index.get(key)), metrics([
+      ["연간 승하차 · " + row.rank + "위", number(row.group_total) + "건"],
+      ["전체 대비", percent(100 * row.group_total / row.annual_base_total)],
+    ]), summary, [row.evidence_id]);
   }
 
   function draw() {
@@ -218,7 +241,8 @@ export async function concentration(panel, summary) {
       const { i } = byKey.get(key);
       const station = index.get(key);
       const rect = svgElement("rect", { x, y, width: w, height: h, "data-key": key, "data-total": row.group_total,
-        fill: i < k ? mix(row.group_total, rows[0].group_total) : (i % 2 ? "#504946" : "#635c59") });
+        class: i < k ? "tree-top" : "tree-rest",
+        fill: i < k ? mix(Math.sqrt(row.group_total / rows[0].group_total), 1) : (i % 2 ? "#3f3a38" : "#514b48") });
       const tooltip = svgElement("title");
       tooltip.textContent = stationLabel(station) + " · " + percent(100 * row.group_total / total);
       rect.append(tooltip);
@@ -244,7 +268,7 @@ export async function concentration(panel, summary) {
       mark(buttons, pick);
       caption.replaceChildren("상위 " + k + "개 " + number(item.group_total) + "건 (" + percent(item.share_percent) +
         ") · 나머지 " + (rows.length - k) + "개 " + number(total - item.group_total) + "건 (" +
-        percent(100 * (total - item.group_total) / total) + ") · ", source(summary, [item.evidence_id]));
+        percent(100 * (total - item.group_total) / total) + ")", evidence(summary, [item.evidence_id]));
       draw();
     });
     pick.className = "ex-button";

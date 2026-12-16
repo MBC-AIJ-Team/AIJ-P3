@@ -79,15 +79,35 @@ export function toggles(label, options, update, selected = options[0][0]) {
 
 export const options = (items) => items.map((item) => [item, item]);
 export const controls = (...children) => element("div", { class: "ex-controls" }, ...children);
-export const detail = () => element("div", { class: "ex-detail", role: "status", "aria-atomic": "true" });
+export const detail = () => element("div", { class: "ex-detail" },
+  element("div", { class: "ex-detail-live", role: "status", "aria-atomic": "true" }));
 
 export function source(summary, ids, label) {
   return element("a", { href: summary.source.url, target: "_blank", rel: "noopener" },
     [label, [...new Set(ids)].join(" / "), summary.source_id].filter(Boolean).join(" · "));
 }
 
+export function evidence(summary, ids) {
+  return element("details", { class: "ex-evidence" },
+    element("summary", {}, "근거 및 출처"), source(summary, ids));
+}
+
 export function readout(target, title, description, summary, ids) {
-  target.replaceChildren(element("strong", {}, title), " · " + description, element("br"), source(summary, ids));
+  const live = target.firstElementChild;
+  live.replaceChildren(element("strong", {}, title),
+    ...(typeof description === "string" ? [" · " + description] : [description]));
+  const disclosure = target.querySelector(".ex-evidence");
+  if (disclosure) {
+    const link = disclosure.querySelector("a");
+    link.textContent = source(summary, ids).textContent;
+  } else {
+    target.append(evidence(summary, ids));
+  }
+}
+
+export function metrics(items, className = "feature-metrics") {
+  return element("dl", { class: className }, ...items.map(([label, value]) =>
+    element("div", {}, element("dt", {}, label), element("dd", {}, value))));
 }
 
 export function scopeNote(summary, text) {
@@ -161,12 +181,17 @@ export function lines(summary, series, maximum, { mini = false } = {}) {
       svg.append(tick);
     }
   }
-  for (const { values, color, dash = "", width: weight = 2 } of series) {
-    svg.append(svgElement("polyline", {
+  for (const [index, { values, color, dash = "", width: weight = 2 }] of series.entries()) {
+    const line = svgElement("polyline", {
       points: values.map((row) => x(row.slot_order) + "," + y(row.daily_mean)).join(" "),
       fill: "none", stroke: color, "stroke-width": weight, "stroke-dasharray": dash,
       "stroke-linejoin": "round", "vector-effect": "non-scaling-stroke",
-    }));
+    });
+    if (mini) {
+      line.setAttribute("pathLength", "1");
+      line.style.setProperty("--trace-delay", (index * 64) + "ms");
+    }
+    svg.append(line);
   }
   return svg;
 }
